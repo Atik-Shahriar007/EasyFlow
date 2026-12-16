@@ -22,3 +22,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Smooth weather-pill hover feedback.
 - Add subtle hover definition to the weather summary.
 - Reinforce form-field focus with the prototype accent color.
+- Improve hover clarity for task filters.
