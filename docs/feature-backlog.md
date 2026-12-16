@@ -13,7 +13,7 @@ This backlog captures practical improvements to test after the first prototype. 
 | 5 | Local data export/import | **Done:** export a versioned JSON backup; import validates its shape and asks before replacing browser-local data. |
 | 6 | Overdue visibility | **Done:** open overdue tasks are highlighted and can be filtered without relying on notifications. |
 | 7 | Recurring task concept | **Done:** weekly and monthly schedules create the next dated task on completion; no background reminder is implied. |
-| 8 | Notes organization | Narrow a notes list by type and sort by recent edits. | Filters and sorting work with the existing local notes. |
+| 8 | Notes organization | **Done:** filter by note type, sort by title, and move edited notes to the top of the recent list. |
 
 ## Later research questions
 
