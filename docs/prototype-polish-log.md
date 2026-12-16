@@ -31,3 +31,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Improve discoverability of focus timer presets.
 - Keep toast messages readable and within narrow viewport widths.
 - Allow long forms to remain reachable in short browser windows.
+- Preserve a little more usable form width on small phones.
