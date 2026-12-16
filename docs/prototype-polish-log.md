@@ -24,3 +24,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Reinforce form-field focus with the prototype accent color.
 - Improve hover clarity for task filters.
 - Smooth focus or hover emphasis across priority quadrants.
+- Keep the active priority quadrant easy to locate.
