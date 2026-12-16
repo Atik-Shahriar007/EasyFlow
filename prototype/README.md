@@ -28,7 +28,7 @@ Press `N` to open quick task capture and `/` to open search. Press `Escape` to c
 
 ## Demo data and privacy
 
-Tasks, notes, and projects are stored in the browser's `localStorage` on this device and browser profile. Data does not sync to an account or server. Do not enter confidential or sensitive information. The reset control restores the example data after confirmation.
+Tasks, notes, and projects are stored in the browser's `localStorage` on this device and browser profile. Data does not sync to an account or server. Use Export data to download a versioned JSON backup, or Import data to validate and restore one after confirmation. Do not enter confidential or sensitive information. The reset control restores the example data after confirmation.
 
 ## Prototype boundaries
 
