@@ -56,6 +56,18 @@ export default function App() {
   useEffect(() => localStorage.setItem('easyflow-projects', JSON.stringify(projects)), [projects]);
   useEffect(() => { if (!running) return; const id = setInterval(() => setSeconds(s => { if (s <= 1) { setRunning(false); notify('Focus session complete. Take a short break.'); return 1500; } return s - 1; }), 1000); return () => clearInterval(id); }, [running]);
   useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(''), 2600); return () => clearTimeout(id); }, [toast]);
+  useEffect(() => {
+    function onShortcut(event) {
+      const target = event.target;
+      const typing = target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+      if (event.key === 'Escape' && showSearch) { setShowSearch(false); setSearch(''); return; }
+      if (typing || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key.toLowerCase() === 'n') { event.preventDefault(); setModal({ type: 'task' }); }
+      if (event.key === '/') { event.preventDefault(); setShowSearch(true); }
+    }
+    window.addEventListener('keydown', onShortcut);
+    return () => window.removeEventListener('keydown', onShortcut);
+  }, [showSearch]);
   function notify(message) { setToast(message); }
   const todayTasks = tasks.filter(t => t.date === today() && !t.done);
   const doneToday = tasks.filter(t => t.date === today() && t.done).length;
