@@ -1,3 +1,4 @@
 /* Focused finishing rules kept separate from the prototype's main layout stylesheet. */
 :root{color-scheme:light}
 ::selection{background:#e6e1ff;color:#403879}
+html{scroll-behavior:smooth}

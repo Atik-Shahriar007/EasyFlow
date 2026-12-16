@@ -3,3 +3,4 @@
 This log records small visual and interaction refinements that keep the prototype readable, keyboard-friendly, and usable on touch screens.
 
 - Set the prototype's native browser controls to the intended light color scheme.
+- Enable gentle in-page scrolling for navigation.
