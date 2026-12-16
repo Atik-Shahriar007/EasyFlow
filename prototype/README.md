@@ -39,6 +39,7 @@ Tasks, notes, and projects are stored in the browser's `localStorage` on this de
 - Attachments and drawings are temporary editor interactions and are not uploaded or persisted.
 - There is no authentication, backend, multi-device sync, analytics, or collaboration.
 - Accessibility and responsive behavior need validation with users and assistive technology before production.
+- Keyboard focus styles and reduced-motion handling are included; contrast, screen-reader output, and touch usability still need validation before production.
 
 See the [prototype polish log](../docs/prototype-polish-log.md) for incremental accessibility and visual refinements.
 
