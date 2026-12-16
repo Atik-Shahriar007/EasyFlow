@@ -1,57 +1,38 @@
 # EasyFlow feature roadmap
 
-This roadmap separates interface exploration from production commitments. Later phases depend on prototype feedback, technical choices, and user research.
+This roadmap separates the interaction prototype from production commitments. Later phases depend on user feedback and technical decisions.
 
-## Stage 0 — Product prototype
+## Stage 0 — Concept prototype
 
-**Goal:** validate the core layout and the capture-to-review flow before implementing accounts or a backend.
+**Goal:** validate capture, retrieval, and daily review before adding accounts or a backend.
 
-- Dashboard with today's focus and a compact overview.
-- Task capture, completion, due dates, priority, and filters.
-- Notes with a simple editor and search.
-- Lightweight projects and an urgency/importance view.
-- Focus timer and attachment/sketch interaction concepts.
-- Browser-local sample data with resettable demo state.
+The prototype demonstrates a dashboard, task capture and completion, lightweight projects, notes, a priority matrix, a focus timer, and temporary attachment/sketch controls. Next improvements should make editing, keyboard use, search, and local data portability clearer.
 
-**Exit checks:** a first-time tester can create and complete a task, save a note, locate a due item, and identify the next action without coaching. Record confusing labels and steps before planning production work.
+**Exit checks:** a first-time tester can create and complete a task, save and find a note, identify an important task, and explain where a project idea belongs without coaching. Record confusing labels and steps before selecting MVP scope.
 
 ## Stage 1 — Personal-use MVP
 
 **Goal:** deliver dependable task and note management for one user across sessions.
 
-- Create, edit, complete, delete, and search tasks and notes.
-- Projects, labels, due dates, priorities, and a small set of reminder options.
-- Responsive web application with accessible keyboard and screen-reader patterns.
-- Secure account and storage design, data export, and deletion.
-- Clear empty, loading, offline, error, and permission states.
+The MVP should support create, edit, complete, delete, and search for tasks and notes. Projects, labels, due dates, priorities, and a small set of opt-in reminder choices should stay simple. A responsive interface should work with keyboard and assistive technology. The data design should include account recovery, export, deletion, and clear offline/error states.
 
-**Exit checks:** data survives refresh and account re-login; users can export and delete their data; reminder behavior and time-zone handling are tested; automated tests cover core creation and editing flows.
+**Exit checks:** data survives refresh and re-login; users can export and delete data; time zones and reminder behavior are tested; automated tests cover core creation and editing flows.
 
 ## Stage 2 — Daily workflow depth
 
-**Goal:** improve follow-through without making the app feel like a project-management suite.
+**Goal:** improve follow-through without making EasyFlow feel like a project-management suite.
 
-- Recurring tasks and reusable templates.
-- Calendar view or calendar integration, chosen after user research.
-- Better attachment handling for images and documents, with limits and privacy details.
-- Simple drawing canvas for diagrams linked to a note or project.
-- Optional widgets and notification controls.
-
-**Exit checks:** each added workflow has a clear opt-in path, measurable user value, and documented storage and permission behavior.
+Candidate work includes recurring tasks, templates, a calendar view or integration, persistent image/document attachments, a simple saved diagram canvas, and notification controls. Each item should be tested for user value, storage needs, permission behavior, and cost before implementation.
 
 ## Stage 3 — Optional collaboration
 
 **Goal:** support shared work only if research confirms a need beyond personal planning.
 
-- Shared projects with explicit roles and access controls.
-- Activity history, ownership, and conflict handling.
-- Optional comments or handoff notes.
-
-**Exit checks:** collaboration is isolated from personal content by default, permission boundaries are tested, and users can leave or export shared work safely.
+Potential work includes shared projects, explicit roles, activity history, conflict handling, and comments. Personal content should remain private by default, and leaving or exporting shared work should be supported.
 
 ## Prioritization rules
 
-1. Fix capture, retrieval, and reliability issues before adding more modules.
-2. Prefer one small, complete workflow over several decorative screens.
-3. Treat notifications, media storage, synchronization, and sharing as separate product and engineering decisions.
-4. Promote a roadmap item only when usability feedback or a documented requirement supports it.
+1. Fix capture, retrieval, and reliability before adding modules.
+2. Prefer one complete workflow over several decorative screens.
+3. Treat notifications, synchronization, media storage, and collaboration as separate product decisions.
+4. Promote a roadmap item only when research or a documented requirement supports it.
