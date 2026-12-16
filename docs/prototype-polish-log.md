@@ -39,3 +39,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Make sidebar actions visibly keyboard-focusable.
 - Smooth task completion control state changes.
 - Add brief tactile feedback when toggling a task.
+- Keep the visual polish scoped to a reviewable stylesheet; production accessibility still requires user testing.
