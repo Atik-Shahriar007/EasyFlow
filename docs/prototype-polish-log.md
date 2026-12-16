@@ -7,3 +7,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Set a consistent baseline line height for readable UI copy.
 - Smooth button color changes without adding motion to layout.
 - Respect operating-system reduced-motion preferences throughout the prototype.
+- Make task-row hover feedback feel less abrupt.
