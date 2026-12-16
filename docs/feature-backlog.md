@@ -12,7 +12,7 @@ This backlog captures practical improvements to test after the first prototype. 
 | 4 | Global search | **Done:** find tasks, notes, and projects from one entry point; results show item type and open the corresponding section. |
 | 5 | Local data export/import | **Done:** export a versioned JSON backup; import validates its shape and asks before replacing browser-local data. |
 | 6 | Overdue visibility | **Done:** open overdue tasks are highlighted and can be filtered without relying on notifications. |
-| 7 | Recurring task concept | Explore weekly routines without promising background notifications. | Completing a weekly task offers or creates the next dated instance. |
+| 7 | Recurring task concept | **Done:** weekly and monthly schedules create the next dated task on completion; no background reminder is implied. |
 | 8 | Notes organization | Narrow a notes list by type and sort by recent edits. | Filters and sorting work with the existing local notes. |
 
 ## Later research questions
