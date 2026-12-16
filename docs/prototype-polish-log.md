@@ -37,3 +37,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Smooth project-list hover feedback.
 - Make project-list rows easier to scan interactively.
 - Make sidebar actions visibly keyboard-focusable.
+- Smooth task completion control state changes.
