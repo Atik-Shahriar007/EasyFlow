@@ -24,3 +24,4 @@ Decide the account and recovery model, authorization rules, storage region, data
 
 Keep business rules separate from presentation components. Test local date handling, task completion, priority ordering, search, and import/export boundaries. Use semantic controls, keyboard navigation, focus management, and readable contrast. Avoid collecting analytics or requesting browser permissions without a clear user benefit and visible choice.
 The prototype keeps finishing styles in `prototype/src/polish.css` so visual adjustments can be reviewed separately from the main layout rules.
+A visible focus treatment is a baseline, not a substitute for testing with keyboards and assistive technology.
