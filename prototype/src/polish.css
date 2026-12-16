@@ -4,3 +4,4 @@
 html{scroll-behavior:smooth}
 body{line-height:1.45}
 button{transition:background-color .16s ease,border-color .16s ease,color .16s ease}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

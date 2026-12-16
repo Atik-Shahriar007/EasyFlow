@@ -6,3 +6,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Enable gentle in-page scrolling for navigation.
 - Set a consistent baseline line height for readable UI copy.
 - Smooth button color changes without adding motion to layout.
+- Respect operating-system reduced-motion preferences throughout the prototype.
