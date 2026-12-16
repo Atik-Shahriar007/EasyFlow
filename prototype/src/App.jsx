@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import NoteExtras from './NoteExtras.jsx';
+import { addLocalDays, formatDueDate, toLocalISODate } from './dateUtils.js';
 
-const today = () => new Date().toISOString().slice(0, 10);
-const tomorrow = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); };
+const today = toLocalISODate;
+const tomorrow = () => addLocalDays(today(), 1);
 const demoTasks = [
   { id: 't1', title: 'Review data structures lecture', date: today(), priority: 'High', project: 'Semester 4', done: false, quadrant: 'important' },
   { id: 't2', title: 'Finish portfolio wireframes', date: today(), priority: 'Medium', project: 'Portfolio refresh', done: false, quadrant: 'urgent' },
@@ -40,7 +41,7 @@ const Icon = ({ name, size = 18 }) => {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p[name] || p.spark}</svg>;
 };
 const colorFor = name => name?.toLowerCase().includes('semester') ? 'violet' : name?.toLowerCase().includes('final') ? 'green' : name?.toLowerCase().includes('portfolio') ? 'orange' : 'blue';
-const dateText = value => !value ? 'No date' : value === today() ? 'Today' : value === tomorrow() ? 'Tomorrow' : new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(new Date(`${value}T12:00:00`));
+const dateText = value => formatDueDate(value, today());
 
 export default function App() {
   const [tasks, setTasks] = useState(() => stored('tasks', demoTasks));
