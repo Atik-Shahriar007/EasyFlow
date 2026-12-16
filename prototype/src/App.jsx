@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import NoteExtras from './NoteExtras.jsx';
 import { addLocalDays, formatDueDate, toLocalISODate } from './dateUtils.js';
+import { createSnapshot, parseSnapshot } from './dataTransfer.js';
 
 const today = toLocalISODate;
 const tomorrow = () => addLocalDays(today(), 1);
@@ -84,6 +85,8 @@ export default function App() {
   function toggleTask(id) { setTasks(prev => prev.map(t => t.id === id ? { ...t, done: !t.done } : t)); }
   function saveNote(data) { setNotes(prev => data.id ? prev.map(n => n.id === data.id ? { ...n, ...data, updated: 'Just now' } : n) : [{ ...data, id: crypto.randomUUID(), updated: 'Just now' }, ...prev]); setModal(null); notify('Note saved.'); }
   function resetDemo() { if (!window.confirm('Reset all prototype data to the original demo examples?')) return; setTasks(demoTasks); setNotes(demoNotes); setProjects(demoProjects); notify('Demo data restored.'); }
+  function exportData() { const blob = new Blob([JSON.stringify(createSnapshot({ tasks, notes, projects }), null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = `easyflow-backup-${today()}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); notify('EasyFlow backup downloaded.'); }
+  async function importData(file) { try { const restored = parseSnapshot(await file.text()); if (!window.confirm('Replace current browser data with the contents of this backup?')) return; setTasks(restored.tasks); setNotes(restored.notes); setProjects(restored.projects); notify('Backup imported.'); } catch (error) { notify(error.message || 'Could not import this backup.'); } }
   function go(name) { setPage(name); setFilter('All tasks'); }
   const nav = [{ label:'Home',icon:'home'},{ label:'Tasks',icon:'check',count:todayTasks.length},{ label:'Notes',icon:'note'},{ label:'Projects',icon:'grid'},{ label:'Priority',icon:'spark'},{ label:'Focus',icon:'focus'}];
   const dateLabel = new Intl.DateTimeFormat('en', { weekday:'long',month:'long',day:'numeric' }).format(new Date());
@@ -120,7 +123,7 @@ export default function App() {
     {modal?.type==='task'&&<TaskModal projects={projects} task={modal.task} initialProject={modal.projectName} onClose={()=>setModal(null)} onSave={saveTask}/>}
     {modal?.type==='note'&&<NoteModal note={modal.note} onClose={()=>setModal(null)} onSave={saveNote}/>}
     {modal?.type==='project'&&<ProjectModal onClose={()=>setModal(null)} onSave={p=>{setProjects(v=>[...v,{...p,icon:'◈'}]);setModal(null);notify('Project created.')}}/>}
-    <button className="reset-demo" onClick={resetDemo}>Reset demo data</button>{toast&&<div className="toast" role="status">{toast}</div>}
+    <div className="data-tools"><button onClick={exportData}>Export data</button><label>Import data<input type="file" accept=".json,application/json" onChange={event=>{const file=event.target.files?.[0];if(file)importData(file);event.target.value='';}}/></label><button className="reset-demo" onClick={resetDemo}>Reset demo data</button></div>{toast&&<div className="toast" role="status">{toast}</div>}
   </div>;
 }
 function Heading({eyebrow,title,subtitle,action}){return <div className="page-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1>{subtitle&&<p>{subtitle}</p>}</div><div className="heading-actions">{action}</div></div>}
