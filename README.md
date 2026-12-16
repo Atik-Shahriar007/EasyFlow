@@ -25,6 +25,7 @@ The current screens demonstrate a daily dashboard, task creation and completion,
 - [Prototype feature backlog](docs/feature-backlog.md) — next improvements selected for the concept.
 - [Architecture notes](docs/architecture.md) — prototype boundaries and production decisions.
 - [Prototype guide](prototype/README.md) — screen behavior, local data, and limitations.
+- [Prototype polish log](docs/prototype-polish-log.md) — incremental accessibility and visual details.
 
 ## Project status
 
