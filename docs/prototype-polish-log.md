@@ -29,3 +29,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Add light hover feedback to priority-matrix tasks.
 - Smooth focus timer preset state changes.
 - Improve discoverability of focus timer presets.
+- Keep toast messages readable and within narrow viewport widths.
