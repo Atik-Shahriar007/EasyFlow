@@ -9,7 +9,7 @@ This backlog captures practical improvements to test after the first prototype. 
 | 1 | Edit existing tasks | Correct a title, due date, priority, or project without deleting and recreating a task. | An edited task is reflected in the task list and remains after refresh. |
 | 2 | Project-scoped task creation | Keep the task connected to the project from which it was created. | Adding a task from a project card assigns that project automatically. |
 | 3 | Keyboard shortcuts | Make quick capture and search faster for keyboard users. | Shortcuts work outside text fields and are documented in the UI. |
-| 4 | Global search | Find tasks, notes, and projects from one entry point. | Results show the matching item type and open the corresponding section. |
+| 4 | Global search | **Done:** find tasks, notes, and projects from one entry point; results show item type and open the corresponding section. |
 | 5 | Local data export/import | Let prototype reviewers keep or restore their browser-local demo data. | Export creates a JSON file; import validates the file before replacing data. |
 | 6 | Overdue visibility | Make missed due dates visible without requiring a separate reminder system. | Overdue tasks are labeled and can be filtered. |
 | 7 | Recurring task concept | Explore weekly routines without promising background notifications. | Completing a weekly task offers or creates the next dated instance. |
