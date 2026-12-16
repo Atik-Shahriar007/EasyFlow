@@ -19,3 +19,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Add restrained hover contrast to project cards.
 - Smooth the empty-card affordance when hovered.
 - Make create-new cards more discoverable on pointer hover.
+- Smooth weather-pill hover feedback.
