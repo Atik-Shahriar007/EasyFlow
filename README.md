@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Build and preview a static bundle with `npm run build` and `npm run preview`.
+Run `npm test` for the prototype checks. Build and preview a static bundle with `npm run build` and `npm run preview`.
 
 ## What the prototype covers
 
