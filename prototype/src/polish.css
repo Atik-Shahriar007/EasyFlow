@@ -18,3 +18,4 @@ button{transition:background-color .16s ease,border-color .16s ease,color .16s e
 .new-note-tile,.project-create-card{transition:border-color .16s ease,background-color .16s ease}
 .new-note-tile:hover,.project-create-card:hover{border-color:#bcb3ed;background:#fbfaff}
 .weather-pill{transition:border-color .16s ease,box-shadow .16s ease}
+.weather-pill:hover{border-color:#e0dcf1;box-shadow:0 9px 26px rgba(32,35,52,.06)}

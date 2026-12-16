@@ -20,3 +20,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Smooth the empty-card affordance when hovered.
 - Make create-new cards more discoverable on pointer hover.
 - Smooth weather-pill hover feedback.
+- Add subtle hover definition to the weather summary.
