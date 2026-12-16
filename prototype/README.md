@@ -16,7 +16,7 @@ Run `npm test` for the dependency-free date and task ordering checks. For a prod
 - **Home:** today's focus, progress, quick task capture, recent notes, and projects.
 - **Tasks:** create, edit, complete, remove, filter, and prioritize tasks. Select a task title in the task list to edit it.
 - **Notes:** create, edit, search, and remove quick notes and project ideas.
-- **Projects:** group related tasks and ideas in lightweight cards.
+- **Projects:** group related tasks and ideas in lightweight cards. Adding a task from a project card assigns that project automatically.
 - **Priority:** review open tasks in an urgency/importance matrix.
 - **Focus:** run a simple timer and select a task to focus on.
 
