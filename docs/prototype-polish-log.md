@@ -26,3 +26,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Smooth focus or hover emphasis across priority quadrants.
 - Keep the active priority quadrant easy to locate.
 - Smooth the matrix task-row interaction state.
+- Add light hover feedback to priority-matrix tasks.

@@ -24,3 +24,4 @@ button{transition:background-color .16s ease,border-color .16s ease,color .16s e
 .priority-quadrant{transition:border-color .15s ease,box-shadow .15s ease}
 .priority-quadrant:focus-within{border-color:#d9d3f2;box-shadow:0 3px 12px rgba(55,45,100,.04)}
 .matrix-task{transition:background-color .14s ease}
+.matrix-task:hover{background:rgba(255,255,255,.58)}
