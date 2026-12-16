@@ -21,3 +21,4 @@ button{transition:background-color .16s ease,border-color .16s ease,color .16s e
 .weather-pill:hover{border-color:#e0dcf1;box-shadow:0 9px 26px rgba(32,35,52,.06)}
 .modal-form input:focus,.modal-form textarea:focus,.modal-form select:focus{border-color:#b9afff}
 .filter-tabs button:hover{background:#fff;color:#6f60c2}
+.priority-quadrant{transition:border-color .15s ease,box-shadow .15s ease}

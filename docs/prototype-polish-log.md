@@ -23,3 +23,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Add subtle hover definition to the weather summary.
 - Reinforce form-field focus with the prototype accent color.
 - Improve hover clarity for task filters.
+- Smooth focus or hover emphasis across priority quadrants.
