@@ -14,6 +14,7 @@ This backlog captures practical improvements to test after the first prototype. 
 | 6 | Overdue visibility | **Done:** open overdue tasks are highlighted and can be filtered without relying on notifications. |
 | 7 | Recurring task concept | **Done:** weekly and monthly schedules create the next dated task on completion; no background reminder is implied. |
 | 8 | Notes organization | **Done:** filter by note type, sort by title, and move edited notes to the top of the recent list. |
+| 9 | Accessibility review | Validate keyboard reachability, focus order, reduced-motion behavior, contrast, and assistive-technology output with users. | Core flows can be completed without a pointer and feedback is captured across target devices. |
 
 ## Later research questions
 
