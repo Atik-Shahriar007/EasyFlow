@@ -33,3 +33,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Allow long forms to remain reachable in short browser windows.
 - Preserve a little more usable form width on small phones.
 - Keep horizontally scrolling note filters visually lightweight.
+- Style the note-filter scroll thumb to match the quiet interface.
