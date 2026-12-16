@@ -11,3 +11,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Keep the active task row visible during keyboard interaction.
 - Reveal task deletion controls for both pointer and keyboard users.
 - Clarify focus in the notes search field.
+- Add a visible focus container to global search.
