@@ -36,3 +36,14 @@ export function sortTasksByDueDate(tasks, today = toLocalISODate()) {
     return (a.date || '').localeCompare(b.date || '');
   });
 }
+
+export function nextRecurringDate(value, repeat) {
+  const base = value || toLocalISODate();
+  if (repeat === 'Weekly') return addLocalDays(base, 7);
+  if (repeat !== 'Monthly') return base;
+  const [year, month, day] = base.split('-').map(Number);
+  const nextMonth = new Date(year, month, 1);
+  const lastDay = new Date(nextMonth.getFullYear(), nextMonth.getMonth() + 1, 0).getDate();
+  nextMonth.setDate(Math.min(day, lastDay));
+  return toLocalISODate(nextMonth);
+}
