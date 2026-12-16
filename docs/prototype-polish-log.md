@@ -35,3 +35,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Keep horizontally scrolling note filters visually lightweight.
 - Style the note-filter scroll thumb to match the quiet interface.
 - Smooth project-list hover feedback.
+- Make project-list rows easier to scan interactively.
