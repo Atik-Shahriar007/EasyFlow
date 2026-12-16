@@ -2,7 +2,7 @@
 
 ## Prototype boundary
 
-The prototype is a client-side React application built with Vite. It uses browser `localStorage` to persist task, note, and project demo records in one browser profile. There is no backend, sign-in, cross-device synchronization, or cloud media storage.
+The prototype is a client-side React application built with Vite. It uses browser `localStorage` to persist task, note, and project demo records in one browser profile. There is no backend, sign-in, cross-device synchronization, or cloud media storage. Prototype backups are versioned JSON files and imports require confirmation.
 
 The prototype is intentionally disposable. Validate product behavior and information architecture before choosing production services.
 
