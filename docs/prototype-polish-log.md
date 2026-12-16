@@ -28,3 +28,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Smooth the matrix task-row interaction state.
 - Add light hover feedback to priority-matrix tasks.
 - Smooth focus timer preset state changes.
+- Improve discoverability of focus timer presets.
