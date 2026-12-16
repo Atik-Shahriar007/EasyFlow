@@ -22,7 +22,7 @@ The MVP should support create, edit, complete, delete, and search for tasks and 
 
 **Goal:** improve follow-through without making EasyFlow feel like a project-management suite.
 
-Candidate work includes recurring tasks, templates, a calendar view or integration, persistent image/document attachments, a simple saved diagram canvas, and notification controls. Each item should be tested for user value, storage needs, permission behavior, and cost before implementation.
+Recurring weekly and monthly tasks are now demonstrated locally. Other candidates include templates, a calendar view or integration, persistent image/document attachments, a simple saved diagram canvas, and notification controls. Each item should be tested for user value, storage needs, permission behavior, and cost before implementation.
 
 ## Stage 3 — Optional collaboration
 
