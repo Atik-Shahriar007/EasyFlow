@@ -34,3 +34,4 @@ button{transition:background-color .16s ease,border-color .16s ease,color .16s e
 .notes-filter-tabs::-webkit-scrollbar-thumb{background:#dedbea;border-radius:3px}
 .project-mini{transition:background-color .14s ease}
 .project-mini:hover{background:#fcfbff}
+.nav-item:focus-visible,.quick-capture:focus-visible,.profile-row:focus-visible{outline:3px solid #b9afff;outline-offset:2px}
