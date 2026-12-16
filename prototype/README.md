@@ -38,6 +38,8 @@ Tasks, notes, and projects are stored in the browser's `localStorage` on this de
 - There is no authentication, backend, multi-device sync, analytics, or collaboration.
 - Accessibility and responsive behavior need validation with users and assistive technology before production.
 
+See the [prototype polish log](../docs/prototype-polish-log.md) for incremental accessibility and visual refinements.
+
 ## Review checklist
 
 Try adding and completing a task, writing and reopening a note, grouping work under a project, and finding a priority. Note any confusing labels or extra steps. The prototype is intended to support feedback on these flows before production implementation begins.
