@@ -14,3 +14,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Add a visible focus container to global search.
 - Match keyboard search-result feedback to pointer hover feedback.
 - Prepare note previews for gentle, non-layout-shifting hover feedback.
+- Give note previews a subtle hover lift.

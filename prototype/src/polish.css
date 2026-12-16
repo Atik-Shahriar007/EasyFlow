@@ -12,3 +12,4 @@ button{transition:background-color .16s ease,border-color .16s ease,color .16s e
 .search-pop:focus-within{border-color:#c9c1f3;box-shadow:0 0 0 3px #f1efff}
 .global-search-results>button:focus-visible{background:#f8f6ff}
 .mini-note{transition:transform .14s ease,box-shadow .14s ease}
+.mini-note:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(32,35,52,.06)}
