@@ -87,6 +87,12 @@ export default function App() {
   function go(name) { setPage(name); setFilter('All tasks'); }
   const nav = [{ label:'Home',icon:'home'},{ label:'Tasks',icon:'check',count:todayTasks.length},{ label:'Notes',icon:'note'},{ label:'Projects',icon:'grid'},{ label:'Priority',icon:'spark'},{ label:'Focus',icon:'focus'}];
   const dateLabel = new Intl.DateTimeFormat('en', { weekday:'long',month:'long',day:'numeric' }).format(new Date());
+  const searchResults = search.trim() ? [
+    ...tasks.filter(item => `${item.title} ${item.project}`.toLowerCase().includes(search.toLowerCase())).map(item => ({ kind: 'Task', title: item.title, detail: item.project, page: 'Tasks' })),
+    ...notes.filter(item => `${item.title} ${item.body} ${item.tag}`.toLowerCase().includes(search.toLowerCase())).map(item => ({ kind: 'Note', title: item.title, detail: item.tag, page: 'Notes' })),
+    ...projects.filter(item => `${item.name} ${item.description}`.toLowerCase().includes(search.toLowerCase())).map(item => ({ kind: 'Project', title: item.name, detail: item.description, page: 'Projects' })),
+  ].slice(0, 8) : [];
+  function openSearchResult(result) { setPage(result.page); setFilter('All tasks'); setSearch(''); setShowSearch(false); }
   return <div className="app-shell">
     <aside className="sidebar">
       <button className="brand" onClick={() => go('Home')} aria-label="EasyFlow home"><span className="brand-mark"><span/><span/><span/><span/></span><span>easyflow</span></button>
@@ -100,7 +106,7 @@ export default function App() {
     </aside>
     <main className="main-area">
       <header className="topbar"><div className="breadcrumb"><span>My workspace</span><Icon name="chevron" size={14}/><b>{page}</b></div><div className="top-actions"><div className="save-indicator"><span/> Saved locally</div><button className="icon-button" aria-label="Search" onClick={() => setShowSearch(v => !v)}><Icon name="search"/></button><button className="icon-button notification" aria-label="Reminders" onClick={() => notify('Reminders are a prototype concept, not device notifications.')}><Icon name="bell"/><i/></button><span className="top-avatar">AS</span></div></header>
-      {showSearch&&<div className="search-pop"><Icon name="search" size={17}/><input autoFocus placeholder="Search tasks and projects..." value={search} onChange={e=>setSearch(e.target.value)}/><button onClick={()=>{setSearch('');setShowSearch(false)}}><Icon name="close" size={16}/></button></div>}
+      {showSearch&&<div className="search-pop"><Icon name="search" size={17}/><input autoFocus placeholder="Search tasks and projects..." value={search} onChange={e=>setSearch(e.target.value)}/><button onClick={()=>{setSearch('');setShowSearch(false)}}><Icon name="close" size={16}/></button></div>}{showSearch&&search.trim()&&<div className="global-search-results" role="listbox">{searchResults.length?searchResults.map((result,index)=><button key={`${result.kind}-${result.title}-${index}`} onClick={()=>openSearchResult(result)}><span><b>{result.title}</b><small>{result.detail}</small></span><i>{result.kind}</i></button>):<div className="search-no-results">No matching tasks, notes, or projects.</div>}</div>}
       <div className="page-content">
         {page==='Home'&&<Home dateLabel={dateLabel} tasks={tasks} todayTasks={todayTasks} progress={progress} doneToday={doneToday} onToggle={toggleTask} onAdd={()=>setModal({type:'task'})} onGo={go} notes={notes} projects={projects}/>}
         {page==='Tasks'&&<TasksPage tasks={visibleTasks} filter={filter} setFilter={setFilter} onToggle={toggleTask} onAdd={()=>setModal({type:'task'})} onEdit={task=>setModal({type:'task',task})} onDelete={id=>{setTasks(v=>v.filter(t=>t.id!==id));notify('Task removed.')}}/>}
