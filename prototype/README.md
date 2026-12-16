@@ -22,6 +22,10 @@ Run `npm test` for the dependency-free date and task ordering checks. For a prod
 
 The note editor offers a temporary image, video, or audio file picker and a small freehand sketch pad. Neither media nor drawings are saved. The sketch pad is not a full diagram editor.
 
+## Keyboard shortcuts
+
+Press `N` to open quick task capture and `/` to open search. Press `Escape` to close search. Shortcuts are ignored while typing in a field.
+
 ## Demo data and privacy
 
 Tasks, notes, and projects are stored in the browser's `localStorage` on this device and browser profile. Data does not sync to an account or server. Do not enter confidential or sensitive information. The reset control restores the example data after confirmation.
