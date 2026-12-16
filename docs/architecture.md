@@ -9,7 +9,7 @@ The prototype is intentionally disposable. Validate product behavior and informa
 ## User-facing data concepts
 
 - **Task:** title, optional details, due date, priority, completion state, and optional project reference.
-- **Note:** title, body, type, and updated timestamp.
+- **Note:** title, body, type, and updated timestamp; editing updates its local recency order.
 - **Project:** name, optional description, color, and related task references.
 - **Attachment:** a future metadata record linked to a task, note, or project. The current file picker is temporary and does not persist content.
 - **Sketch:** a future drawing record linked to a note or project. The current canvas is a disposable interaction sample.
