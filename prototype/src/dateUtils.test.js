@@ -31,3 +31,11 @@ test('due date sorting puts overdue and dated open tasks first, completed last',
   ];
   assert.deepEqual(sortTasksByDueDate(tasks, '2026-12-16').map(task => task.id), ['overdue', 'tomorrow', 'none', 'done']);
 });
+
+test('recurrence advances weekly and clamps monthly dates safely', async () => {
+  const { nextRecurringDate } = await import('./dateUtils.js');
+  assert.equal(nextRecurringDate('2026-12-16', 'Weekly'), '2026-12-23');
+  assert.equal(nextRecurringDate('2026-01-31', 'Monthly'), '2026-02-28');
+  assert.equal(nextRecurringDate('2026-02-28', 'Monthly'), '2026-03-28');
+  assert.equal(nextRecurringDate('2026-12-16', 'None'), '2026-12-16');
+});
