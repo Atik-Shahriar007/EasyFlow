@@ -36,3 +36,4 @@ button{transition:background-color .16s ease,border-color .16s ease,color .16s e
 .project-mini:hover{background:#fcfbff}
 .nav-item:focus-visible,.quick-capture:focus-visible,.profile-row:focus-visible{outline:3px solid #b9afff;outline-offset:2px}
 .task-check{transition:background-color .14s ease,border-color .14s ease,transform .14s ease}
+.task-check:active{transform:scale(.94)}
