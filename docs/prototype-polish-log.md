@@ -9,3 +9,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Respect operating-system reduced-motion preferences throughout the prototype.
 - Make task-row hover feedback feel less abrupt.
 - Keep the active task row visible during keyboard interaction.
+- Reveal task deletion controls for both pointer and keyboard users.

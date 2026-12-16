@@ -7,3 +7,4 @@ button{transition:background-color .16s ease,border-color .16s ease,color .16s e
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .task-row{transition:background-color .14s ease}
 .task-row:focus-within{background:#faf9ff}
+.task-row:hover .task-delete,.task-row:focus-within .task-delete{opacity:1}
