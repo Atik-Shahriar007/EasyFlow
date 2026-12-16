@@ -6,7 +6,7 @@ This roadmap separates the interaction prototype from production commitments. La
 
 **Goal:** validate capture, retrieval, and daily review before adding accounts or a backend.
 
-The prototype demonstrates a dashboard, task capture and completion, lightweight projects, notes, a priority matrix, a focus timer, and temporary attachment/sketch controls. Next improvements should make editing, keyboard use, search, and local data portability clearer.
+The prototype demonstrates a dashboard, task capture and completion, overdue review, lightweight projects, notes, a priority matrix, a focus timer, and temporary attachment/sketch controls. Next improvements should make editing, keyboard use, search, and local data portability clearer.
 
 **Exit checks:** a first-time tester can create and complete a task, save and find a note, identify an important task, and explain where a project idea belongs without coaching. Record confusing labels and steps before selecting MVP scope.
 
