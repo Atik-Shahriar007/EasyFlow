@@ -1,12 +1,10 @@
 # EasyFlow
 
-EasyFlow is a calm, lightweight workspace for keeping daily tasks, notes, reminders, and project ideas in one place. It is designed for students, professionals, and anyone who wants practical organization without the setup overhead of a large productivity suite.
+EasyFlow is a lightweight workspace concept for daily tasks, notes, reminders, and project ideas. It is designed for students, professionals, and people who want practical organization without the setup overhead of a large productivity suite.
 
-The repository currently contains a front-end prototype. It demonstrates the proposed experience and uses browser storage for local demo data; it is not a production-ready service and does not sync between devices.
+The repository contains a front-end prototype for interaction feedback. It stores demo data in the current browser profile and has no production backend, account, or device sync.
 
-## Prototype
-
-The interactive prototype lives in [`prototype/`](prototype/). It is built with React and Vite.
+## Run the prototype
 
 ```bash
 cd prototype
@@ -14,20 +12,20 @@ npm install
 npm run dev
 ```
 
-To create a production bundle for local review:
+Build and preview a static bundle with `npm run build` and `npm run preview`.
 
-```bash
-npm run build
-npm run preview
-```
+## What the prototype covers
 
-## Product direction
+The current screens demonstrate a daily dashboard, task creation and completion, notes and project ideas, project cards, an urgency/importance view, and a focus timer. The note editor includes a temporary media picker and a small sketch pad. These media controls are interaction samples only and do not save uploads.
 
-- [Product brief](docs/product-brief.md): users, problems, principles, and initial scope.
-- [Feature roadmap](docs/feature-roadmap.md): staged delivery plan and acceptance checks.
-- [Prototype guide](prototype/README.md): implemented screens, demo interactions, and limitations.
-- [Architecture notes](docs/architecture.md): prototype boundaries and likely production seams.
+## Product documents
 
-## Current status
+- [Product brief](docs/product-brief.md) — intended users, problems, and experience principles.
+- [Feature roadmap](docs/feature-roadmap.md) — staged scope and acceptance checks.
+- [Prototype feature backlog](docs/feature-backlog.md) — next improvements selected for the concept.
+- [Architecture notes](docs/architecture.md) — prototype boundaries and production decisions.
+- [Prototype guide](prototype/README.md) — screen behavior, local data, and limitations.
 
-The project is in the concept and prototype stage. The current implementation is intended to validate navigation, task capture, notes, reminders, prioritization, and lightweight project planning before any production backend is selected.
+## Project status
+
+EasyFlow is at the concept-validation stage. The prototype is for reviewing workflows before choosing production services or storing real personal data.
