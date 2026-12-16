@@ -4,3 +4,4 @@ This log records small visual and interaction refinements that keep the prototyp
 
 - Set the prototype's native browser controls to the intended light color scheme.
 - Enable gentle in-page scrolling for navigation.
+- Set a consistent baseline line height for readable UI copy.

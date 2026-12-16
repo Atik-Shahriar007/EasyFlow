@@ -2,3 +2,4 @@
 :root{color-scheme:light}
 ::selection{background:#e6e1ff;color:#403879}
 html{scroll-behavior:smooth}
+body{line-height:1.45}
