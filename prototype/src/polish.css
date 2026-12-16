@@ -10,3 +10,4 @@ button{transition:background-color .16s ease,border-color .16s ease,color .16s e
 .task-row:hover .task-delete,.task-row:focus-within .task-delete{opacity:1}
 .notes-search:focus-within{border-color:#c9c1f3;box-shadow:0 0 0 3px #f1efff}
 .search-pop:focus-within{border-color:#c9c1f3;box-shadow:0 0 0 3px #f1efff}
+.global-search-results>button:focus-visible{background:#f8f6ff}
