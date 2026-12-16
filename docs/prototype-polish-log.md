@@ -16,3 +16,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Prepare note previews for gentle, non-layout-shifting hover feedback.
 - Give note previews a subtle hover lift.
 - Smooth project-card emphasis without changing card position.
+- Add restrained hover contrast to project cards.
