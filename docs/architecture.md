@@ -2,34 +2,24 @@
 
 ## Prototype boundary
 
-The prototype is a client-side React application built with Vite. It uses local browser state to demonstrate flows and styling. It has no backend, login, shared database, or external integrations.
+The prototype is a client-side React application built with Vite. It uses browser `localStorage` to persist task, note, and project demo records in one browser profile. There is no backend, sign-in, cross-device synchronization, or cloud media storage.
 
-The prototype is intentionally disposable. Product behavior and information architecture should be validated before selecting production services or promising synchronization.
+The prototype is intentionally disposable. Validate product behavior and information architecture before choosing production services.
 
-## Data concepts
-
-The user-facing concepts are:
+## User-facing data concepts
 
 - **Task:** title, optional details, due date, priority, completion state, and optional project reference.
 - **Note:** title, body, type, and updated timestamp.
 - **Project:** name, optional description, color, and related task references.
-- **Attachment:** a future metadata record linked to a task, note, or project. The prototype does not persist uploaded media.
+- **Attachment:** a future metadata record linked to a task, note, or project. The current file picker is temporary and does not persist content.
+- **Sketch:** a future drawing record linked to a note or project. The current canvas is a disposable interaction sample.
 
-These fields are discussion aids, not a finalized database schema.
+These concepts are discussion aids, not a finalized database schema.
 
-## Production seams to decide later
+## Production decisions to make later
 
-- Account model, sign-in method, and account recovery.
-- Encrypted transport, authorization, storage region, export, and deletion.
-- Reminder delivery, time zones, recurring dates, and offline behavior.
-- Attachment size/type limits, malware scanning, retention, and costs.
-- Search indexing and whether search is local or server-backed.
-- Backup, synchronization, conflict resolution, and data portability.
+Decide the account and recovery model, authorization rules, storage region, data export/deletion, and backup policy. Define reminder delivery and time-zone behavior. Set attachment limits, malware scanning, retention, and cost expectations. Choose search indexing, offline behavior, synchronization, and conflict resolution based on validated needs.
 
-## Engineering expectations for a production build
+## Engineering expectations
 
-- Keep business rules separate from presentation components.
-- Validate and test dates, time zones, priority ordering, and completion changes.
-- Use semantic controls, keyboard navigation, focus management, and readable contrast.
-- Avoid collecting analytics or requesting browser permissions without a clear user benefit and visible choice.
-- Add automated tests for the core capture, edit, search, and reminder flows before expanding the feature set.
+Keep business rules separate from presentation components. Test local date handling, task completion, priority ordering, search, and import/export boundaries. Use semantic controls, keyboard navigation, focus management, and readable contrast. Avoid collecting analytics or requesting browser permissions without a clear user benefit and visible choice.
