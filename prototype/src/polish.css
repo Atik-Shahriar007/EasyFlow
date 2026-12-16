@@ -16,3 +16,4 @@ button{transition:background-color .16s ease,border-color .16s ease,color .16s e
 .project-card{transition:box-shadow .16s ease,border-color .16s ease}
 .project-card:hover{border-color:#e2def4;box-shadow:0 10px 24px rgba(32,35,52,.06)}
 .new-note-tile,.project-create-card{transition:border-color .16s ease,background-color .16s ease}
+.new-note-tile:hover,.project-create-card:hover{border-color:#bcb3ed;background:#fbfaff}

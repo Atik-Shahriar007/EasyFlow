@@ -18,3 +18,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Smooth project-card emphasis without changing card position.
 - Add restrained hover contrast to project cards.
 - Smooth the empty-card affordance when hovered.
+- Make create-new cards more discoverable on pointer hover.
