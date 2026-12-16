@@ -25,7 +25,7 @@ npm run preview
 - **Priority:** review tasks using an urgency/importance matrix.
 - **Focus:** run a simple focus timer.
 
-The attachment and sketch controls demonstrate interaction direction only. They do not upload files or provide a full diagram editor.
+The note editor includes a temporary media file picker and a small freehand sketch pad. Selected files and drawn marks stay in the open editor only; they are not uploaded or saved. The sketch pad is an interaction concept, not a full diagram editor.
 
 ## Demo data and privacy
 

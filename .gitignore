@@ -1,0 +1,12 @@
+# Node / Vite
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+
+# Logs and local environment
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
