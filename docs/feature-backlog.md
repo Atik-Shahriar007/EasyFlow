@@ -23,6 +23,7 @@ This backlog captures practical improvements to test after the first prototype. 
 - Should attachments be stored locally, in a private account, or remain links?
 - Is a freehand sketch pad sufficient, or do users need structured diagram shapes?
 - Do people want notification delivery, and which channels can they trust?
+- Do the mobile navigation and dense task rows remain usable across supported browsers and viewport widths?
 
 ## Keep out of prototype scope
 
