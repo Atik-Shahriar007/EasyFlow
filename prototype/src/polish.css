@@ -42,3 +42,4 @@ button{transition:background-color .16s ease,border-color .16s ease,color .16s e
 @media(max-width:520px){.today-list .task-row{grid-template-columns:44px minmax(0,1fr) 54px}.task-table .task-row{grid-template-columns:44px minmax(60px,1fr) 54px 15px}}
 @media(max-width:780px){.filter-tabs button,.notes-filter-tabs button{height:44px;display:inline-flex;align-items:center;justify-content:center;padding-inline:12px}}
 @media(max-width:780px){.nav-item{width:44px;height:44px}.quick-capture{width:44px;height:44px}.workspace-switch{width:44px;height:44px;justify-content:center}.profile-row{width:44px;height:44px;padding:6px 5px}}
+@media(max-width:520px){.modal-form input,.modal-form textarea,.modal-form select,.notes-search input,.search-pop input{font-size:16px}}
