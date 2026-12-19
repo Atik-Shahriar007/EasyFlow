@@ -45,3 +45,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Exposed selected filter and focus-timer preset states to assistive technology.
 - Enlarged mobile task-completion tap areas while keeping the checkbox glyph compact.
 - Increased mobile task and note filter chip heights for more comfortable touch selection.
+- Expanded icon-only mobile sidebar controls to consistent 44px touch targets.
