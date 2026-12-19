@@ -40,3 +40,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Smooth task completion control state changes.
 - Add brief tactile feedback when toggling a task.
 - Keep the visual polish scoped to a reviewable stylesheet; production accessibility still requires user testing.
+- Added item-specific accessible names for destructive actions and exposed the active workspace section to assistive technology.
