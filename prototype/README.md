@@ -49,3 +49,4 @@ See the [prototype polish log](../docs/prototype-polish-log.md) for incremental 
 ## Review checklist
 
 Try adding and completing a task, writing and reopening a note, grouping work under a project, and finding a priority. Note any confusing labels or extra steps. The prototype is intended to support feedback on these flows before production implementation begins.
+Dialog forms place initial keyboard focus in the first entry field.
