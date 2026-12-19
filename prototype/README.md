@@ -9,6 +9,8 @@ npm install
 npm run dev
 ```
 
+For a reverse-proxy preview only, set `EASYFLOW_PREVIEW_HOST` to that exact forwarded hostname; Vite will allow that host without opening the allowlist broadly.
+
 Run `npm test` for the dependency-free date and task ordering checks. For a production bundle check, run `npm run build`. To serve that bundle locally, run `npm run preview`.
 
 ## Screens and interactions
