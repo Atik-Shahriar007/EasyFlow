@@ -37,3 +37,4 @@ button{transition:background-color .16s ease,border-color .16s ease,color .16s e
 .nav-item:focus-visible,.quick-capture:focus-visible,.profile-row:focus-visible{outline:3px solid #b9afff;outline-offset:2px}
 .task-check{transition:background-color .14s ease,border-color .14s ease,transform .14s ease}
 .task-check:active{transform:scale(.94)}
+@media(max-width:780px){.data-tools{left:70px;right:auto;max-width:calc(100vw - 140px);flex-wrap:wrap}}
