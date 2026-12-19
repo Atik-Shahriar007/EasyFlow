@@ -43,3 +43,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Added item-specific accessible names for destructive actions and exposed the active workspace section to assistive technology.
 - Repositioned the mobile data utility bar to avoid crowding the floating add-task action on narrow screens.
 - Exposed selected filter and focus-timer preset states to assistive technology.
+- Enlarged mobile task-completion tap areas while keeping the checkbox glyph compact.
