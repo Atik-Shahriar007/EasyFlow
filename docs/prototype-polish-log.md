@@ -49,3 +49,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Increased mobile form and search text sizing to improve readability and reduce browser auto-zoom on focus.
 - Kept keyboard focus inside dialogs and restored focus to the opener after closing.
 - Placed initial keyboard focus in each dialog form’s first entry field.
+- Capture the dialog opener before automatic field focus so closure can restore focus to the correct control.
