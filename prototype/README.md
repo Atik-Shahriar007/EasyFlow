@@ -26,6 +26,7 @@ The note editor offers a temporary image, video, or audio file picker and a smal
 
 Press `N` to open quick task capture and `/` to open search. Press `Escape` to close search. Shortcuts are ignored while typing in a field.
 Shortcuts are optional; visible controls remain available for the same actions.
+When a dialog opens, keyboard focus stays inside it and returns to the opener when closed.
 The interface also respects the operating system reduced-motion preference.
 
 ## Demo data and privacy

@@ -47,3 +47,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Increased mobile task and note filter chip heights for more comfortable touch selection.
 - Expanded icon-only mobile sidebar controls to consistent 44px touch targets.
 - Increased mobile form and search text sizing to improve readability and reduce browser auto-zoom on focus.
+- Kept keyboard focus inside dialogs and restored focus to the opener after closing.
