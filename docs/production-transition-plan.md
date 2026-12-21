@@ -1,16 +1,16 @@
 # EasyFlow production transition plan
 
-**Status:** Proposed; product and infrastructure choices below need owner review before production implementation begins.
+**Status:** Production frontend work has started. Provider, account, hosting, reminder, and privacy choices remain open; settle them before connecting real user data or preparing a release.
 
-EasyFlow should transition from the disposable interaction prototype to a responsive web app in stages. Keep the first release focused on dependable personal task and note workflows. Do not start with a native mobile app, collaboration system, or media library.
+The production web app is being built alongside the disposable interaction prototype. Keep the first release focused on dependable personal task and note workflows. Do not start with a native mobile app, collaboration system, or media library.
 
 This plan builds on the [product brief](product-brief.md), [feature roadmap](feature-roadmap.md), and [architecture notes](architecture.md).
 
 ## Current starting point
 
-The current React and Vite app lives in `prototype/`. It stores demo tasks, notes, and projects in the current browser profile. Versioned JSON backup and restore are available. There is no server, account system, cross-device sync, scheduled reminder delivery, or durable media storage.
+The `prototype/` directory contains the React and Vite interaction concept. It stores demo tasks, notes, and projects in the current browser profile. Versioned JSON backup and restore are available. It has no server, accounts, cross-device sync, scheduled reminders, or durable media storage.
 
-The interface demonstrates several useful workflows, but it is not suitable for confidential data. Its temporary media picker and sketch canvas do not save their content. The product brief already narrows the first production release to capture, task and note management, reminders, search, and responsive access.
+The separate `app/` directory is the production frontend foundation. Its first slice supports adding, completing, filtering, and deleting tasks in page memory only. It is not connected to account storage and must not be used for personal data. The prototype's temporary media picker and sketch canvas also do not save content.
 
 ## Recommended first-release boundary
 
@@ -32,7 +32,7 @@ Keep persistent image, video, and audio attachments out of the first release. Ad
 
 ## Proposed technical direction
 
-- **Client:** Keep React and Vite. Move data and validation logic into typed modules incrementally before the production feature set grows. Avoid a large rewrite of the prototype UI before validating the first workflows.
+- **Client:** Keep React and Vite. The production app uses TypeScript. Move data and validation logic into typed modules before the production feature set grows. Avoid a large rewrite of the prototype UI before validating the first workflows.
 - **Data service:** Select a managed backend that supports authenticated users, server-enforced per-user authorization, schema migrations, backups, and a supported deployment region. A relational database is the starting recommendation because tasks, projects, notes, and reminders have clear relationships.
 - **Authorization:** Every server-side query and mutation must enforce ownership. Test cross-account access denial; hiding another user's data only in the client is not sufficient.
 - **Storage:** Keep user content private by default. Store only data required for the chosen MVP. Add object storage in a later phase if persistent attachments are approved.
@@ -57,7 +57,7 @@ Write a short product requirements document and architecture decision records. C
 
 ### 2. Build the production foundation
 
-Create the production app structure without breaking the prototype review path. Establish local and staging environments, account access, database migrations, per-user authorization, input validation, CI checks, and error handling. Add test accounts and seed data for development only.
+The `app/` scaffold and in-memory task workflow are now in place. Keep the prototype review path intact. After the service and account decisions are approved, establish local and staging environments, account access, database migrations, per-user authorization, input validation, CI checks, and error handling. Add test accounts and seed data for development only.
 
 **Exit check:** automated tests prove that users can access only their own records, migrations can be applied and rolled back safely, and staging can be restored from a backup.
 
@@ -79,7 +79,7 @@ Review privacy and security controls, accessibility, responsive behavior, servic
 
 **Exit check:** the team can deploy, monitor, restore, support, and safely remove user data in the selected launch environment.
 
-## Decisions to make before production coding
+## Decisions before connecting user data
 
 1. **Launch and hosting:** Which country or region should hold user data, and what monthly service budget is acceptable?
 2. **Account access:** Should the first release use email and password, passwordless email, or another sign-in method? What account recovery path is required?
