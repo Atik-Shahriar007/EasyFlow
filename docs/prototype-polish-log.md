@@ -53,3 +53,4 @@ This log records small visual and interaction refinements that keep the prototyp
 - Checked the dashboard at 375px phone and 768px tablet widths; the floating add action and utility bar remain separate.
 - Checked dialog initial focus, reverse-tab wrapping, Escape dismissal, and focus return in the browser preview.
 - Added explicit accessible names for icon-only mobile navigation buttons, including the due-today task count.
+- Prevented the Notes toolbar from widening the page on narrow phone screens by stacking search above Sort and note count.
