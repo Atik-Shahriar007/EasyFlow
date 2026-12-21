@@ -22,6 +22,7 @@ The current screens demonstrate a daily dashboard, task creation and completion,
 
 - [Product brief](docs/product-brief.md) — intended users, problems, and experience principles.
 - [Feature roadmap](docs/feature-roadmap.md) — staged scope and acceptance checks.
+- [Production transition plan](docs/production-transition-plan.md) — proposed production scope, architecture choices, and delivery gates.
 - [Prototype feature backlog](docs/feature-backlog.md) — next improvements selected for the concept.
 - [Architecture notes](docs/architecture.md) — prototype boundaries and production decisions.
 - [Prototype guide](prototype/README.md) — screen behavior, local data, and limitations.
