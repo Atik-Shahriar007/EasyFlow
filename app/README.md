@@ -35,16 +35,24 @@ Copy `.env.example` to `.env.local` when local environment values are needed (Ph
 Never commit `.env` files or secrets. Only `VITE_`-prefixed values are exposed to the
 browser bundle; every other credential belongs in server-side or host secrets.
 
-## Current status — Phase 0 (foundations)
+## Current status — Phase 1 (shell, design system, domain)
 
-- TypeScript strict mode, Vitest + React Testing Library + Playwright configuration.
+- Routed app shell with desktop sidebar, tablet icon rail, mobile bottom navigation,
+  skip link, and section pages for Today, Tasks, Notes, Projects, Priority, and Focus.
+- Accessible UI primitives in `src/ui/` (Button, Field controls, Dialog with focus trap
+  and focus return, Toast provider, Badge, EmptyState, PageHeader, ErrorBoundary) with
+  component tests.
+- Pure domain modules in `src/domain/` for dates, recurring dates, importance/urgency
+  quadrants, task filtering/sorting, notes, projects, and backup format v2 with
+  prototype-backup migration, covered by unit tests.
 - Design tokens in `src/styles/tokens.css` with a light theme and a dark-theme token
   override (`[data-theme='dark']`). Base element styles live in `src/styles/base.css`.
 - GitHub Actions CI runs typecheck, lint, tests, and the production build, plus the
   prototype's dependency-free logic tests.
-- The task panel is still the initial in-memory slice from the previous phase: tasks live
-  only in React memory and clear on reload. Do not enter personal data yet.
+
+The section pages are honest scaffolds: no task, note, or project data is stored yet.
+Phase 2 connects complete local workflows with persistence. Do not enter personal data
+until Phase 3 connects accounts.
 
 Architecture, scope, and the phased plan are documented in `docs/adr/` and
-`docs/production-roadmap.md`. Accounts, backend persistence, and reminders arrive in
-Phase 3.
+`docs/production-roadmap.md`.
