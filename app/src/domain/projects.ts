@@ -1,0 +1,43 @@
+import type { Project, ProjectColor, Task } from './types'
+
+export const PROJECT_COLORS: ProjectColor[] = ['violet', 'green', 'orange', 'blue']
+
+export const PROJECT_COLOR_LABELS: Record<ProjectColor, string> = {
+  violet: 'Violet',
+  green: 'Green',
+  orange: 'Orange',
+  blue: 'Blue',
+}
+
+export function isProjectColor(value: string): value is ProjectColor {
+  return (PROJECT_COLORS as string[]).includes(value)
+}
+
+export interface ProjectProgress {
+  total: number
+  completed: number
+  open: number
+  percent: number
+}
+
+export function getProjectProgress(projectId: string, tasks: Task[]): ProjectProgress {
+  const projectTasks = tasks.filter((task) => task.projectId === projectId)
+  const completed = projectTasks.filter((task) => task.completedAt !== null).length
+  const total = projectTasks.length
+  return {
+    total,
+    completed,
+    open: total - completed,
+    percent: total === 0 ? 0 : Math.round((completed / total) * 100),
+  }
+}
+
+/** Active projects first (alphabetical), archived projects last. */
+export function sortProjects(projects: Project[]): Project[] {
+  return [...projects].sort((a, b) => {
+    const aArchived = a.archivedAt !== null
+    const bArchived = b.archivedAt !== null
+    if (aArchived !== bArchived) return aArchived ? 1 : -1
+    return a.name.localeCompare(b.name)
+  })
+}
