@@ -2,15 +2,29 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
-import { ToastProvider } from '../ui/Toast'
+import type { StorageLike } from '../data/localStore'
+import { AppProviders } from './AppProviders'
 import { routes } from './router'
+
+function createMemoryStorage(): StorageLike {
+  const values = new Map<string, string>()
+  return {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => {
+      values.set(key, value)
+    },
+    removeItem: (key) => {
+      values.delete(key)
+    },
+  }
+}
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(
-    <ToastProvider>
+    <AppProviders storage={createMemoryStorage()}>
       <RouterProvider router={router} />
-    </ToastProvider>,
+    </AppProviders>,
   )
   return router
 }
@@ -22,6 +36,7 @@ const sections: [string, string][] = [
   ['/projects', 'Projects'],
   ['/priority', 'Priority'],
   ['/focus', 'Focus'],
+  ['/settings', 'Settings'],
 ]
 
 describe('app routes and shell', () => {
@@ -49,6 +64,15 @@ describe('app routes and shell', () => {
     expect(screen.getByRole('link', { name: 'Today' })).not.toHaveAttribute('aria-current')
   })
 
+  it('opens settings from the top bar and reports local save status', async () => {
+    const user = userEvent.setup()
+    renderAt('/')
+
+    expect(screen.getByText('Saved locally')).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Data and settings' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
+  })
+
   it('renders a not-found page for unknown routes and returns to Today', async () => {
     const user = userEvent.setup()
     renderAt('/does-not-exist')
@@ -56,5 +80,14 @@ describe('app routes and shell', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Back to Today' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument()
+  })
+
+  it('handles a missing project gracefully', async () => {
+    const user = userEvent.setup()
+    renderAt('/projects/does-not-exist')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Project not found' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Back to projects' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Projects' })).toBeInTheDocument()
   })
 })

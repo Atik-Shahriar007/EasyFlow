@@ -146,6 +146,87 @@
   margin: 0 auto;
 }
 
+.saveStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+}
+
+.saveError {
+  color: var(--color-danger);
+  font-weight: var(--weight-semibold);
+}
+
+.statusDotError {
+  background: var(--color-danger);
+}
+
+.iconLink {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.iconLink:hover,
+.iconLinkActive {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.warningBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-5);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  font-size: var(--text-sm);
+}
+
+.warningBanner svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.warningText {
+  flex: 1;
+  margin: 0;
+  line-height: var(--leading-snug);
+}
+
+.dismissButton {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+}
+
+.dismissButton:hover {
+  background: var(--color-surface);
+}
+
 @media (max-width: 960px) and (min-width: 641px) {
   .topbar {
     padding: 0 var(--space-4);

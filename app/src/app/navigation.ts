@@ -19,6 +19,7 @@ export const NAV_ITEMS: NavItem[] = [
 export function pageTitle(pathname: string): string {
   const segment = pathname.split('/').filter(Boolean)[0]
   if (!segment) return 'Today'
+  if (segment === 'settings') return 'Settings'
   const item = NAV_ITEMS.find((navItem) => navItem.to === `/${segment}`)
   return item?.label ?? 'Page not found'
 }
