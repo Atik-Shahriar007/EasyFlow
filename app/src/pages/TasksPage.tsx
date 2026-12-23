@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useData } from '../data/data-context'
 import { toLocalISODate } from '../domain/date'
@@ -24,35 +24,45 @@ interface TaskDialogState {
   task?: Task
 }
 
+function parseTaskParams(params: URLSearchParams): { filter: TaskFilter; query: string } {
+  const rawFilter = params.get('filter')
+  const filter: TaskFilter = TASK_FILTERS.some((item) => item.id === rawFilter)
+    ? (rawFilter as TaskFilter)
+    : 'all'
+  return { filter, query: params.get('q') ?? '' }
+}
+
 export function TasksPage() {
   const data = useData()
   const [searchParams, setSearchParams] = useSearchParams()
   const [taskDialog, setTaskDialog] = useState<TaskDialogState | null>(null)
   const today = toLocalISODate()
 
-  const rawFilter = searchParams.get('filter')
-  const filter: TaskFilter = TASK_FILTERS.some((item) => item.id === rawFilter)
-    ? (rawFilter as TaskFilter)
-    : 'all'
-  const query = searchParams.get('q') ?? ''
+  const [filter, setFilter] = useState<TaskFilter>(
+    () => parseTaskParams(searchParams).filter,
+  )
+  const [query, setQuery] = useState(() => parseTaskParams(searchParams).query)
+  const searchParamsString = searchParams.toString()
 
-  function updateParams(changes: { filter?: TaskFilter; q?: string }) {
-    setSearchParams(
-      (current) => {
-        const next = new URLSearchParams(current)
-        if (changes.filter !== undefined) {
-          if (changes.filter === 'all') next.delete('filter')
-          else next.set('filter', changes.filter)
-        }
-        if (changes.q !== undefined) {
-          if (changes.q) next.set('q', changes.q)
-          else next.delete('q')
-        }
-        return next
-      },
-      { replace: true },
-    )
-  }
+  useEffect(() => {
+    const next = new URLSearchParams()
+    if (filter !== 'all') next.set('filter', filter)
+    if (query) next.set('q', query)
+    const nextString = next.toString()
+    if (nextString !== searchParamsString) {
+      setSearchParams(next, { replace: true })
+    }
+  }, [filter, query, searchParamsString, setSearchParams])
+
+  useEffect(() => {
+    function handlePopState() {
+      const parsed = parseTaskParams(new URLSearchParams(window.location.search))
+      setFilter(parsed.filter)
+      setQuery(parsed.query)
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
 
   const counts = getTaskCounts(data.tasks, today)
   const baseTasks = filterTasks(data.tasks, filter, today)
@@ -77,7 +87,7 @@ export function TasksPage() {
             hideLabel
             type="search"
             value={query}
-            onChange={(event) => updateParams({ q: event.target.value })}
+            onChange={(event) => setQuery(event.target.value)}
             placeholder="Search tasks, details, or projects"
           />
         </div>
@@ -89,7 +99,7 @@ export function TasksPage() {
               className={`${styles.filterButton}${filter === item.id ? ` ${styles.selected}` : ''}`}
               aria-pressed={filter === item.id}
               aria-label={`${item.label} (${counts[item.id]})`}
-              onClick={() => updateParams({ filter: item.id })}
+              onClick={() => setFilter(item.id)}
             >
               {item.label}
               <span className={styles.count} aria-hidden="true">
@@ -124,7 +134,10 @@ export function TasksPage() {
             action={
               <Button
                 variant="secondary"
-                onClick={() => updateParams({ filter: 'all', q: '' })}
+                onClick={() => {
+                  setFilter('all')
+                  setQuery('')
+                }}
               >
                 Clear filters
               </Button>

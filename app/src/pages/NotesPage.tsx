@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { cx } from '../lib/cx'
 import { useData } from '../data/data-context'
@@ -27,6 +27,22 @@ interface NoteDialogState {
   note?: Note
 }
 
+function parseNoteParams(params: URLSearchParams): {
+  category: NoteCategory
+  sort: NoteSort
+  query: string
+} {
+  const rawCategory = params.get('category')
+  const category: NoteCategory = NOTE_CATEGORIES.includes(rawCategory as NoteCategory)
+    ? (rawCategory as NoteCategory)
+    : 'All notes'
+  const rawSort = params.get('sort')
+  const sort: NoteSort = NOTE_SORTS.some((item) => item.id === rawSort)
+    ? (rawSort as NoteSort)
+    : 'recent'
+  return { category, sort, query: params.get('q') ?? '' }
+}
+
 export function NotesPage() {
   const data = useData()
   const { notify } = useToast()
@@ -34,37 +50,34 @@ export function NotesPage() {
   const [noteDialog, setNoteDialog] = useState<NoteDialogState | null>(null)
   const today = toLocalISODate()
 
-  const rawCategory = searchParams.get('category')
-  const category: NoteCategory = NOTE_CATEGORIES.includes(rawCategory as NoteCategory)
-    ? (rawCategory as NoteCategory)
-    : 'All notes'
-  const rawSort = searchParams.get('sort')
-  const sort: NoteSort = NOTE_SORTS.some((item) => item.id === rawSort)
-    ? (rawSort as NoteSort)
-    : 'recent'
-  const query = searchParams.get('q') ?? ''
+  const [category, setCategory] = useState<NoteCategory>(
+    () => parseNoteParams(searchParams).category,
+  )
+  const [sort, setSort] = useState<NoteSort>(() => parseNoteParams(searchParams).sort)
+  const [query, setQuery] = useState(() => parseNoteParams(searchParams).query)
+  const searchParamsString = searchParams.toString()
 
-  function updateParams(changes: { category?: NoteCategory; sort?: NoteSort; q?: string }) {
-    setSearchParams(
-      (current) => {
-        const next = new URLSearchParams(current)
-        if (changes.category !== undefined) {
-          if (changes.category === 'All notes') next.delete('category')
-          else next.set('category', changes.category)
-        }
-        if (changes.sort !== undefined) {
-          if (changes.sort === 'recent') next.delete('sort')
-          else next.set('sort', changes.sort)
-        }
-        if (changes.q !== undefined) {
-          if (changes.q) next.set('q', changes.q)
-          else next.delete('q')
-        }
-        return next
-      },
-      { replace: true },
-    )
-  }
+  useEffect(() => {
+    const next = new URLSearchParams()
+    if (category !== 'All notes') next.set('category', category)
+    if (sort !== 'recent') next.set('sort', sort)
+    if (query) next.set('q', query)
+    const nextString = next.toString()
+    if (nextString !== searchParamsString) {
+      setSearchParams(next, { replace: true })
+    }
+  }, [category, sort, query, searchParamsString, setSearchParams])
+
+  useEffect(() => {
+    function handlePopState() {
+      const parsed = parseNoteParams(new URLSearchParams(window.location.search))
+      setCategory(parsed.category)
+      setSort(parsed.sort)
+      setQuery(parsed.query)
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
 
   const visibleNotes = filterNotes(data.notes, { query, category, sort })
   const hasAnyNotes = data.notes.length > 0
@@ -112,7 +125,7 @@ export function NotesPage() {
             hideLabel
             type="search"
             value={query}
-            onChange={(event) => updateParams({ q: event.target.value })}
+            onChange={(event) => setQuery(event.target.value)}
             placeholder="Find a note by title, content, or type"
           />
         </div>
@@ -121,7 +134,7 @@ export function NotesPage() {
             label="Sort notes"
             hideLabel
             value={sort}
-            onChange={(event) => updateParams({ sort: event.target.value as NoteSort })}
+            onChange={(event) => setSort(event.target.value as NoteSort)}
           >
             {NOTE_SORTS.map((option) => (
               <option key={option.id} value={option.id}>
@@ -139,7 +152,7 @@ export function NotesPage() {
             type="button"
             className={cx(styles.categoryButton, category === item && styles.selected)}
             aria-pressed={category === item}
-            onClick={() => updateParams({ category: item })}
+            onClick={() => setCategory(item)}
           >
             {item}
           </button>
@@ -197,7 +210,11 @@ export function NotesPage() {
             action={
               <Button
                 variant="secondary"
-                onClick={() => updateParams({ category: 'All notes', sort: 'recent', q: '' })}
+                onClick={() => {
+                setCategory('All notes')
+                setSort('recent')
+                setQuery('')
+              }}
               >
                 Clear filters
               </Button>
