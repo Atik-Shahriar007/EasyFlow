@@ -76,3 +76,19 @@ export function nextRecurringDate(value: string | null, rule: RepeatRule): strin
 export function localDateOfTimestamp(timestamp: string): string {
   return toLocalISODate(new Date(timestamp))
 }
+
+export function formatLongDate(value: string): string {
+  return new Intl.DateTimeFormat('en', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  }).format(new Date(`${value}T12:00:00`))
+}
+
+export function formatShortDate(value: string): string {
+  return new Intl.DateTimeFormat('en', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  }).format(new Date(`${value}T12:00:00`))
+}

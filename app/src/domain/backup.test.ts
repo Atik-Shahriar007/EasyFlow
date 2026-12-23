@@ -107,6 +107,12 @@ describe('backup v2', () => {
       NOW,
     )
     expect(() => parseBackup(dangling)).toThrow(/missing project/)
+
+    const orphanRecurrence = createSnapshot(
+      { ...makeLists(), tasks: [makeTask({ repeatsFrom: 'missing-source' })] },
+      NOW,
+    )
+    expect(() => parseBackup(orphanRecurrence)).toThrow(/missing source task/)
   })
 })
 

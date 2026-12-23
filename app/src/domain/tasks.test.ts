@@ -3,14 +3,17 @@ import type { Task } from './types'
 import {
   buildRecurringSuccessor,
   filterTasks,
+  getAgendaDate,
   getQuadrant,
   getQuadrantTasks,
+  getUpcomingGroups,
   getTaskCounts,
   isInTodayList,
   isTaskOverdue,
   isTaskUrgent,
   isUpcomingTask,
   nextTaskDueDate,
+  searchTasks,
   sortTasks,
 } from './tasks'
 
@@ -190,5 +193,49 @@ describe('task ordering and grouping', () => {
       createdAt: '2026-12-24T08:00:00.000Z',
     })
     expect(buildRecurringSuccessor(makeTask({ repeatRule: 'none' }), 'x', STAMP)).toBeNull()
+  })
+})
+
+describe('task search and upcoming agenda', () => {
+  it('searches titles, details, and project names case-insensitively', () => {
+    const project = {
+      id: 'p1',
+      name: 'Semester 4',
+      description: '',
+      color: 'violet' as const,
+      archivedAt: null,
+      createdAt: STAMP,
+      updatedAt: STAMP,
+    }
+    const tasks = [
+      makeTask({ id: 'a', title: 'Read chapter', details: 'Operating systems' }),
+      makeTask({ id: 'b', title: 'Essay', projectId: 'p1' }),
+    ]
+    expect(searchTasks(tasks, 'CHAPTER', [project]).map((task) => task.id)).toEqual(['a'])
+    expect(searchTasks(tasks, 'systems', [project]).map((task) => task.id)).toEqual(['a'])
+    expect(searchTasks(tasks, 'semester', [project]).map((task) => task.id)).toEqual(['b'])
+    expect(searchTasks(tasks, '  ', [project]).map((task) => task.id)).toEqual(['a', 'b'])
+  })
+
+  it('groups upcoming tasks by planned day or future deadline within the window', () => {
+    const tasks = [
+      makeTask({ id: 'planned', plannedFor: '2026-12-24', dueDate: '2027-01-05' }),
+      makeTask({ id: 'due-tomorrow', dueDate: '2026-12-24' }),
+      makeTask({ id: 'due-later', dueDate: '2026-12-26' }),
+      makeTask({ id: 'beyond-window', dueDate: '2027-01-10' }),
+      makeTask({ id: 'today', dueDate: TODAY }),
+      makeTask({ id: 'past-plan-future-due', plannedFor: '2026-12-20', dueDate: '2026-12-25' }),
+    ]
+    expect(getAgendaDate(tasks[0]!, TODAY)).toBe('2026-12-24')
+    expect(getAgendaDate(tasks[1]!, TODAY)).toBe('2026-12-24')
+
+    const groups = getUpcomingGroups(tasks, TODAY)
+    expect(groups.map((group) => group.date)).toEqual([
+      '2026-12-24',
+      '2026-12-25',
+      '2026-12-26',
+    ])
+    expect(groups[0]?.tasks.map((task) => task.id).sort()).toEqual(['due-tomorrow', 'planned'])
+    expect(groups[1]?.tasks.map((task) => task.id)).toEqual(['past-plan-future-due'])
   })
 })

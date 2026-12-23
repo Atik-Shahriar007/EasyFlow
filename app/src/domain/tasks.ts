@@ -1,5 +1,5 @@
 import { addLocalDays, localDateOfTimestamp, nextRecurringDate } from './date'
-import type { RepeatRule, Task } from './types'
+import type { Project, RepeatRule, Task } from './types'
 
 export const URGENCY_WINDOW_DAYS = 1
 
@@ -177,6 +177,48 @@ export function buildRecurringSuccessor(
     createdAt: now,
     updatedAt: now,
   }
+}
+
+export function searchTasks(tasks: Task[], query: string, projects: Project[]): Task[] {
+  const normalised = query.trim().toLowerCase()
+  if (!normalised) return tasks
+  const projectNames = new Map(projects.map((project) => [project.id, project.name]))
+  return tasks.filter((task) => {
+    const projectName = task.projectId ? (projectNames.get(task.projectId) ?? '') : ''
+    return `${task.title} ${task.details} ${projectName}`.toLowerCase().includes(normalised)
+  })
+}
+
+/**
+ * The calendar day a future-planned task should appear under in the agenda:
+ * its planned day when that day is today or later, otherwise its future deadline.
+ */
+export function getAgendaDate(task: Task, today: string): string | null {
+  if (task.plannedFor !== null && task.plannedFor >= today) return task.plannedFor
+  if (task.dueDate !== null && task.dueDate > today) return task.dueDate
+  return null
+}
+
+export interface UpcomingGroup {
+  date: string
+  tasks: Task[]
+}
+
+/** Upcoming open tasks grouped by agenda day for the next `days` days. */
+export function getUpcomingGroups(tasks: Task[], today: string, days = 7): UpcomingGroup[] {
+  const end = addLocalDays(today, days)
+  const groups = new Map<string, Task[]>()
+  for (const task of tasks) {
+    if (!isUpcomingTask(task, today)) continue
+    const date = getAgendaDate(task, today)
+    if (date === null || date > end) continue
+    const group = groups.get(date)
+    if (group) group.push(task)
+    else groups.set(date, [task])
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, groupTasks]) => ({ date, tasks: sortTasks(groupTasks, today) }))
 }
 
 export function normaliseRepeatRule(value: string | undefined): RepeatRule {
