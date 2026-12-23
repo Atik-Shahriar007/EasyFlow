@@ -1,0 +1,219 @@
+.app {
+  min-height: 100vh;
+}
+
+.skipLink {
+  position: fixed;
+  top: -100px;
+  left: var(--space-4);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+}
+
+.skipLink:focus {
+  top: var(--space-3);
+}
+
+.topbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--topbar-height);
+  padding: 0 var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+  border-radius: var(--radius-xs);
+}
+
+.brandMark {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 3px;
+  width: 22px;
+  height: 22px;
+  transform: rotate(-8deg);
+}
+
+.brandMark i {
+  border-radius: 3px;
+  background: var(--color-accent-solid);
+}
+
+.brandMark i:nth-child(2) {
+  opacity: 0.7;
+}
+
+.brandMark i:nth-child(3) {
+  opacity: 0.84;
+}
+
+.brandMark i:nth-child(4) {
+  opacity: 0.5;
+}
+
+.brandName {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.topbarRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pageContext {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.nav {
+  position: fixed;
+  top: var(--topbar-height);
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: var(--sidebar-width);
+  padding: var(--space-4) var(--space-3);
+  border-right: 1px solid var(--color-border);
+  background: var(--color-surface);
+  overflow-y: auto;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.navItem:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.navItemActive,
+.navItemActive:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-soft-text);
+  font-weight: var(--weight-semibold);
+}
+
+.main {
+  margin-left: var(--sidebar-width);
+  padding: calc(var(--topbar-height) + var(--space-8)) var(--space-8) var(--space-16);
+}
+
+.main:focus {
+  outline: none;
+}
+
+.page {
+  width: min(100%, var(--content-max-width));
+  margin: 0 auto;
+}
+
+@media (max-width: 960px) and (min-width: 641px) {
+  .topbar {
+    padding: 0 var(--space-4);
+  }
+
+  .nav {
+    width: var(--sidebar-rail-width);
+    padding: var(--space-4) var(--space-2);
+    align-items: center;
+  }
+
+  .navItem {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  .navLabel {
+    display: none;
+  }
+
+  .main {
+    margin-left: var(--sidebar-rail-width);
+    padding: calc(var(--topbar-height) + var(--space-6)) var(--space-6) var(--space-12);
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 0 var(--space-4);
+  }
+
+  .pageContext {
+    display: none;
+  }
+
+  .nav {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: 0;
+    width: 100%;
+    padding: var(--space-1) var(--space-1) calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--color-border);
+    border-right: 0;
+    overflow: visible;
+  }
+
+  .navItem {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 54px;
+    padding: var(--space-1) 2px;
+    font-size: var(--text-xs);
+  }
+
+  .navLabel {
+    display: block;
+    line-height: 1.1;
+  }
+
+  .main {
+    margin-left: 0;
+    padding: calc(var(--topbar-height) + var(--space-6)) var(--space-4) 96px;
+  }
+}
