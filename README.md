@@ -33,6 +33,9 @@ The prototype demonstrates a daily dashboard, task creation and completion, note
 - [Product brief](docs/product-brief.md) — intended users, problems, and experience principles.
 - [Feature roadmap](docs/feature-roadmap.md) — staged scope and acceptance checks.
 - [Production transition plan](docs/production-transition-plan.md) — proposed production scope, architecture choices, and delivery gates.
+- [Production roadmap](docs/production-roadmap.md) — active phase-by-phase production plan, scope decisions, and risks.
+- [Working agreement](docs/working-agreement.md) — autonomous development process and quality gates.
+- Architecture decision records: [production stack](docs/adr/0001-production-stack.md), [task classification and planning model](docs/adr/0002-task-model-importance-urgency-planning.md).
 - [Prototype feature backlog](docs/feature-backlog.md) — next improvements selected for the concept.
 - [Architecture notes](docs/architecture.md) — prototype boundaries and production decisions.
 - [Prototype guide](prototype/README.md) — screen behavior, local data, and limitations.
@@ -41,4 +44,6 @@ The prototype demonstrates a daily dashboard, task creation and completion, note
 
 ## Project status
 
-The prototype remains available for workflow review. Production frontend development has started in `app/`; backend storage, accounts, reminders, and deployment are not connected. The current task slice is not ready for real user data.
+The prototype remains available for workflow review and is frozen while the production application is developed in `app/`.
+
+Production development follows the [production roadmap](docs/production-roadmap.md). Phases 0–2 build a complete, tested local-mode application; accounts, backend sync, and deployment arrive in Phase 3 once the Supabase and Vercel projects are connected. Until then the production app must not be used for real personal data.

@@ -4,6 +4,8 @@
 
 The production web app is being built alongside the disposable interaction prototype. Keep the first release focused on dependable personal task and note workflows. Do not start with a native mobile app, collaboration system, or media library.
 
+> **Current execution:** day-to-day delivery follows the [production roadmap](production-roadmap.md) and the [ADRs](adr/). Product scope and architecture decisions resolved after this document are recorded there.
+
 This plan builds on the [product brief](product-brief.md), [feature roadmap](feature-roadmap.md), and [architecture notes](architecture.md).
 
 ## Current starting point
