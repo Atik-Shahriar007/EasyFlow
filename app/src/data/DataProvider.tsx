@@ -1,51 +1,12 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { buildRecurringSuccessor, hasSpawnedSuccessor, nextTaskDueDate } from '../domain/tasks'
 import type { BackupLists, Note, Project, Task } from '../domain/types'
 import type { NoteDraft, ProjectDraft, TaskDraft } from '../domain/validation'
 import { createId } from '../lib/ids'
+import { DataContext, type DataContextValue, type StorageStatus } from './data-context'
 import { loadLocalData, saveLocalData, type StorageLike } from './localStore'
 
-export type StorageStatus = 'ok' | 'error'
-
-export interface DataContextValue {
-  tasks: Task[]
-  notes: Note[]
-  projects: Project[]
-  storageStatus: StorageStatus
-  storageError: string | null
-  warning: string | null
-  dismissWarning: () => void
-  createTask: (draft: TaskDraft) => Task
-  updateTask: (id: string, draft: TaskDraft) => void
-  deleteTask: (id: string) => void
-  restoreTask: (task: Task) => void
-  toggleTaskComplete: (id: string) => void
-  setTaskImportant: (id: string, isImportant: boolean) => void
-  setTaskUrgencyOverride: (id: string, urgencyOverride: boolean | null) => void
-  setTaskPlannedFor: (id: string, plannedFor: string | null) => void
-  skipTaskOccurrence: (id: string) => void
-  createNote: (draft: NoteDraft) => Note
-  updateNote: (id: string, draft: NoteDraft) => void
-  deleteNote: (id: string) => void
-  restoreNote: (note: Note) => void
-  toggleNotePin: (id: string) => void
-  createProject: (draft: ProjectDraft) => Project
-  updateProject: (id: string, draft: ProjectDraft) => void
-  setProjectArchived: (id: string, archived: boolean) => void
-  deleteProject: (id: string) => void
-  replaceAll: (lists: BackupLists) => void
-}
-
-const DataContext = createContext<DataContextValue | null>(null)
-
-export interface DataProviderProps {
+interface DataProviderProps {
   children: ReactNode
   storage?: StorageLike | null
   now?: () => string
@@ -56,11 +17,7 @@ export function DataProvider({
   storage,
   now = () => new Date().toISOString(),
 }: DataProviderProps) {
-  const initialRef = useRef<ReturnType<typeof loadLocalData> | null>(null)
-  if (initialRef.current === null) {
-    initialRef.current = loadLocalData(storage)
-  }
-  const initial = initialRef.current
+  const [initial] = useState(() => loadLocalData(storage))
 
   const [data, setData] = useState<BackupLists>(initial.data)
   const [warning, setWarning] = useState<string | null>(initial.warning)
@@ -375,12 +332,4 @@ export function DataProvider({
   }
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>
-}
-
-export function useData(): DataContextValue {
-  const context = useContext(DataContext)
-  if (!context) {
-    throw new Error('useData must be used within a DataProvider')
-  }
-  return context
 }

@@ -14,6 +14,7 @@ interface ActiveToast {
 }
 
 const DEFAULT_DURATION_MS = 4500
+const ACTION_DURATION_MS = 8000
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<ActiveToast | null>(null)
@@ -26,7 +27,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       message,
       tone: options.tone ?? 'neutral',
       action: options.action,
-      durationMs: options.durationMs ?? DEFAULT_DURATION_MS,
+      durationMs: options.durationMs ?? (options.action ? ACTION_DURATION_MS : DEFAULT_DURATION_MS),
     })
   }, [])
 

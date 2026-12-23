@@ -18,7 +18,7 @@ export interface DialogProps {
   title: string
   description?: string
   onClose: () => void
-  children: ReactNode
+  children?: ReactNode
   footer?: ReactNode
   className?: string
 }
@@ -140,7 +140,7 @@ export function Dialog({
             <Icon name="close" size={18} />
           </button>
         </header>
-        <div className={styles.body}>{children}</div>
+        {children && <div className={styles.body}>{children}</div>}
         {footer && <footer className={styles.footer}>{footer}</footer>}
       </section>
     </div>,

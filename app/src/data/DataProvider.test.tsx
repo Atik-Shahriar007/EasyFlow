@@ -3,7 +3,8 @@ import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
 import type { TaskDraft } from '../domain/validation'
 import { createSnapshot } from '../domain/backup'
-import { DataProvider, useData } from './DataProvider'
+import { useData } from './data-context'
+import { DataProvider } from './DataProvider'
 import { DATA_KEY, type StorageLike } from './localStore'
 
 function createMemoryStorage(initial: Record<string, string> = {}): StorageLike & {
