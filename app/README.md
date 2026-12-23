@@ -27,7 +27,10 @@ Requires Node.js 24.
 | `npm test` | Run unit and component tests (Vitest + Testing Library) |
 | `npm run test:watch` | Run tests in watch mode |
 | `npm run test:coverage` | Run tests with coverage reporting |
-| `npm run test:e2e` | Run Playwright end-to-end tests (test files arrive in Phase 2) |
+| `npm run test:e2e` | Run Playwright end-to-end journeys against the dev server |
+
+Install the Playwright browser once before running e2e locally:
+`npx playwright install chromium`.
 
 ## Environment
 
@@ -35,24 +38,45 @@ Copy `.env.example` to `.env.local` when local environment values are needed (Ph
 Never commit `.env` files or secrets. Only `VITE_`-prefixed values are exposed to the
 browser bundle; every other credential belongs in server-side or host secrets.
 
-## Current status — Phase 1 (shell, design system, domain)
+## Current status - Phase 2 (complete local workflows)
 
-- Routed app shell with desktop sidebar, tablet icon rail, mobile bottom navigation,
-  skip link, and section pages for Today, Tasks, Notes, Projects, Priority, and Focus.
-- Accessible UI primitives in `src/ui/` (Button, Field controls, Dialog with focus trap
-  and focus return, Toast provider, Badge, EmptyState, PageHeader, ErrorBoundary) with
-  component tests.
-- Pure domain modules in `src/domain/` for dates, recurring dates, importance/urgency
-  quadrants, task filtering/sorting, notes, projects, and backup format v2 with
-  prototype-backup migration, covered by unit tests.
-- Design tokens in `src/styles/tokens.css` with a light theme and a dark-theme token
-  override (`[data-theme='dark']`). Base element styles live in `src/styles/base.css`.
-- GitHub Actions CI runs typecheck, lint, tests, and the production build, plus the
-  prototype's dependency-free logic tests.
+The app is a complete local-mode workspace: everything persists in this browser profile
+and works across reloads without an account.
 
-The section pages are honest scaffolds: no task, note, or project data is stored yet.
-Phase 2 connects complete local workflows with persistence. Do not enter personal data
-until Phase 3 connects accounts.
+- **Tasks:** create, edit, complete/uncomplete, delete with undo, details, due date,
+  planned day, importance, automatic/overridable urgency, optional estimate,
+  weekly/monthly recurrence with skip, filters with consistent counts, search, and
+  "plan for today". Filters and search sync to the URL.
+- **Today:** a merged plan of tasks planned for today, due today, and overdue; a real
+  progress indicator; and a "Next 7 days" agenda grouped by day.
+- **Notes:** create, edit, delete with undo, pin/unpin, type filter, search, title/recent
+  sorting, and real timestamps.
+- **Projects:** create, edit, archive/restore, delete with confirmation (tasks are kept
+  but unlinked), explicit colours, progress, next-up preview, and a project detail page.
+- **Priority board:** derived 2x2 quadrants from importance x computed urgency (overdue,
+  due today, or due tomorrow), with one-click importance and urgency overrides and Auto
+  reset.
+- **Settings:** versioned JSON backup export and import (with confirmation), version 1
+  prototype-backup migration, erase local workspace, and storage status.
+- **Reliability:** versioned local envelope validated with Zod, corruption recovery with a
+  preserved recovery copy and dismissible warning, and visible save-failure reporting.
+- **Design system:** token-based light theme with dark-theme tokens ready, accessible
+  primitives (Button, Field controls, Dialog with focus trap, Menu, Toast, Badge,
+  EmptyState, PageHeader), responsive shell (desktop sidebar, tablet rail, mobile bottom
+  navigation), keyboard-accessible menus and dialogs.
+- **Tests:** Vitest unit/component tests for domain logic, persistence, provider actions,
+  UI primitives, and routes; Playwright journeys for shell, tasks, notes, projects,
+  priority, and backups/settings.
 
-Architecture, scope, and the phased plan are documented in `docs/adr/` and
-`docs/production-roadmap.md`.
+Architecture and decisions are documented in `docs/adr/`; see
+[ADR 0003](../docs/adr/0003-local-persistence-and-data-provider.md) for the local store
+contract and corruption policy.
+
+### Known local-mode limits (resolved in Phase 3)
+
+- Data stays in one browser profile on one device; there is no cross-tab or cross-device
+  sync and no account recovery beyond a downloaded backup.
+- Reminders are in-app due/overdue visibility only; attachments and the sketch pad are
+  excluded from v1.
+- Do not store sensitive personal data in this local preview. Phase 3 connects accounts,
+  Supabase persistence, and deployment.
