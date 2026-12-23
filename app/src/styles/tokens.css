@@ -1,0 +1,175 @@
+/*
+ * EasyFlow design tokens.
+ *
+ * Semantic tokens only — components and feature styles must reference these
+ * variables instead of raw colours, sizes, radii or shadows.
+ * Dark theme is implemented as a token override on [data-theme="dark"].
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Typography */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.8125rem;    /* 13px */
+  --text-base: 0.875rem;   /* 14px */
+  --text-md: 1rem;         /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.375rem;     /* 22px */
+  --text-2xl: 1.75rem;     /* 28px */
+  --text-3xl: 2.25rem;     /* 36px */
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.55;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --tracking-tight: -0.02em;
+  --tracking-caps: 0.08em;
+
+  /* Spacing scale (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 999px;
+
+  /* Colours — light theme */
+  --color-bg: #f7f7f5;
+  --color-surface: #ffffff;
+  --color-surface-muted: #faf9f7;
+  --color-surface-raised: #ffffff;
+  --color-border: #e7e5e0;
+  --color-border-strong: #d3d0c9;
+
+  --color-text: #23222c;
+  --color-text-muted: #5c5a68;
+  --color-text-subtle: #6f6c7b;
+
+  --color-accent-solid: #6b5bd2;
+  --color-accent-solid-hover: #5c4cc4;
+  --color-on-accent: #ffffff;
+  --color-accent-text: #5a4ab8;
+  --color-accent-soft: #f0edfc;
+  --color-accent-soft-text: #5447a8;
+  --color-accent-border: #d9d3f2;
+
+  --color-focus-ring: #7464d8;
+  --color-selection-bg: #e7e2ff;
+  --color-selection-text: #3f3775;
+
+  --color-danger: #b93a30;
+  --color-danger-soft: #fcebe9;
+  --color-success: #256b4d;
+  --color-success-soft: #e8f4ee;
+  --color-warning: #8a5216;
+  --color-warning-soft: #fcf1e3;
+  --color-info: #34699a;
+  --color-info-soft: #eaf2f9;
+  --color-overlay: rgba(20, 19, 31, 0.42);
+
+  /* Project palette — light */
+  --project-violet: #6b5bd2;
+  --project-violet-soft: #f0edfc;
+  --project-green: #3d8a6a;
+  --project-green-soft: #e9f4ee;
+  --project-orange: #b87333;
+  --project-orange-soft: #fdf0e5;
+  --project-blue: #3a7fb5;
+  --project-blue-soft: #e9f3fa;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(28, 25, 45, 0.05);
+  --shadow-sm: 0 2px 6px rgba(28, 25, 45, 0.06);
+  --shadow-md: 0 8px 24px rgba(28, 25, 45, 0.07);
+  --shadow-lg: 0 16px 48px rgba(28, 25, 45, 0.14);
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --ease-standard: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  /* Layout */
+  --sidebar-width: 248px;
+  --sidebar-rail-width: 64px;
+  --topbar-height: 60px;
+  --content-max-width: 1080px;
+
+  /* Layers */
+  --z-sticky: 10;
+  --z-overlay: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #131218;
+  --color-surface: #1b1a22;
+  --color-surface-muted: #211f2a;
+  --color-surface-raised: #24222e;
+  --color-border: #2e2c38;
+  --color-border-strong: #454156;
+
+  --color-text: #f1eff7;
+  --color-text-muted: #b6b2c5;
+  --color-text-subtle: #9a96a9;
+
+  --color-accent-solid: #a99cf5;
+  --color-accent-solid-hover: #b9aefa;
+  --color-on-accent: #17141f;
+  --color-accent-text: #b3a7f8;
+  --color-accent-soft: #2a2542;
+  --color-accent-soft-text: #cfc6fd;
+  --color-accent-border: #443b6b;
+
+  --color-focus-ring: #b3a7f8;
+  --color-selection-bg: #3a335c;
+  --color-selection-text: #ece9fb;
+
+  --color-danger: #f08a80;
+  --color-danger-soft: #3a2124;
+  --color-success: #6fd3a6;
+  --color-success-soft: #1c2f27;
+  --color-warning: #e6b06a;
+  --color-warning-soft: #33261a;
+  --color-info: #8fc1e8;
+  --color-info-soft: #1b2a35;
+  --color-overlay: rgba(6, 5, 10, 0.62);
+
+  --project-violet: #a99cf5;
+  --project-violet-soft: #2a2542;
+  --project-green: #74c7a2;
+  --project-green-soft: #1c2f27;
+  --project-orange: #e0a06a;
+  --project-orange-soft: #33261a;
+  --project-blue: #82b8e0;
+  --project-blue-soft: #1b2a35;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.55);
+}
