@@ -14,6 +14,8 @@ export interface Task {
   urgencyOverride: boolean | null
   estimateMinutes: number | null
   repeatRule: RepeatRule
+  /** Id of the task whose completion spawned this recurring occurrence. */
+  repeatsFrom: string | null
   completedAt: string | null
   createdAt: string
   updatedAt: string

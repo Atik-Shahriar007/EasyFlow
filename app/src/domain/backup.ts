@@ -35,6 +35,7 @@ export const taskSchema = z.object({
   urgencyOverride: z.boolean().nullable(),
   estimateMinutes: z.number().int().positive().nullable(),
   repeatRule: z.enum(['none', 'weekly', 'monthly']),
+  repeatsFrom: z.string().min(1).nullable(),
   completedAt: timestampSchema.nullable(),
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
@@ -147,6 +148,22 @@ function assertUnique(ids: string[], label: string): void {
   }
 }
 
+/** Semantic checks shared by backup import and the local data store. */
+export function assertValidLists(lists: BackupLists): void {
+  assertUnique(lists.tasks.map((task) => task.id), 'task')
+  assertUnique(lists.notes.map((note) => note.id), 'note')
+  assertUnique(lists.projects.map((project) => project.id), 'project')
+  const projectIds = new Set(lists.projects.map((project) => project.id))
+  for (const task of lists.tasks) {
+    if (task.projectId !== null && !projectIds.has(task.projectId)) {
+      throw new BackupError('The backup contains a task linked to a missing project.')
+    }
+    if (task.repeatsFrom !== null && !lists.tasks.some((candidate) => candidate.id === task.repeatsFrom)) {
+      throw new BackupError('The backup contains a recurring task linked to a missing source task.')
+    }
+  }
+}
+
 function uniqueId(base: string, seen: Set<string>): string {
   let candidate = base
   let suffix = 2
@@ -228,6 +245,7 @@ function migrateLegacyBackup(
       urgencyOverride,
       estimateMinutes: null,
       repeatRule: normaliseRepeatRule(legacyTask.repeat?.toLowerCase()),
+      repeatsFrom: null,
       completedAt: legacyTask.done ? now : null,
       createdAt: now,
       updatedAt: now,
@@ -284,15 +302,7 @@ export function parseBackup(
     if (!parsed.success) {
       throw new BackupError(firstIssueMessage(parsed.error))
     }
-    assertUnique(parsed.data.tasks.map((task) => task.id), 'task')
-    assertUnique(parsed.data.notes.map((note) => note.id), 'note')
-    assertUnique(parsed.data.projects.map((project) => project.id), 'project')
-    const projectIds = new Set(parsed.data.projects.map((project) => project.id))
-    for (const task of parsed.data.tasks) {
-      if (task.projectId !== null && !projectIds.has(task.projectId)) {
-        throw new BackupError('The backup contains a task linked to a missing project.')
-      }
-    }
+    assertValidLists(parsed.data)
     return {
       tasks: parsed.data.tasks,
       notes: parsed.data.notes,

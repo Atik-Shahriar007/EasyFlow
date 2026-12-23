@@ -32,6 +32,19 @@ export function getProjectProgress(projectId: string, tasks: Task[]): ProjectPro
   }
 }
 
+/** Case-insensitive duplicate-name check (optionally ignoring one project). */
+export function isProjectNameTaken(
+  projects: Project[],
+  name: string,
+  excludeId?: string,
+): boolean {
+  const normalised = name.trim().toLowerCase()
+  return projects.some(
+    (project) =>
+      project.id !== excludeId && project.name.trim().toLowerCase() === normalised,
+  )
+}
+
 /** Active projects first (alphabetical), archived projects last. */
 export function sortProjects(projects: Project[]): Project[] {
   return [...projects].sort((a, b) => {

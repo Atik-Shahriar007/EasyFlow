@@ -20,6 +20,7 @@ function makeTask(overrides: Partial<Task> = {}): Task {
     urgencyOverride: null,
     estimateMinutes: 30,
     repeatRule: 'weekly',
+    repeatsFrom: null,
     completedAt: null,
     createdAt: NOW,
     updatedAt: NOW,

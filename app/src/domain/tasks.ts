@@ -35,6 +35,12 @@ export function isTaskOverdue(task: Task, today: string): boolean {
   return task.completedAt === null && task.dueDate !== null && task.dueDate < today
 }
 
+/** Automatic urgency rule for a due date: overdue, today, or tomorrow. */
+export function isDueDateUrgent(dueDate: string | null, today: string): boolean {
+  if (dueDate === null) return false
+  return dueDate <= addLocalDays(today, URGENCY_WINDOW_DAYS)
+}
+
 /**
  * Effective urgency. A manual override always wins; otherwise a task is urgent
  * when it is open and due today, today + 1 day, or already overdue.
@@ -42,8 +48,7 @@ export function isTaskOverdue(task: Task, today: string): boolean {
 export function isTaskUrgent(task: Task, today: string): boolean {
   if (task.completedAt !== null) return false
   if (task.urgencyOverride !== null) return task.urgencyOverride
-  if (task.dueDate === null) return false
-  return task.dueDate <= addLocalDays(today, URGENCY_WINDOW_DAYS)
+  return isDueDateUrgent(task.dueDate, today)
 }
 
 export function getQuadrant(task: Task, today: string): Quadrant {
@@ -144,6 +149,34 @@ export function getQuadrantTasks(
 /** The due date for the next occurrence of a recurring task. */
 export function nextTaskDueDate(task: Task): string {
   return nextRecurringDate(task.dueDate, task.repeatRule)
+}
+
+/** True when a recurring task has already spawned its next occurrence. */
+export function hasSpawnedSuccessor(tasks: Task[], sourceId: string): boolean {
+  return tasks.some((task) => task.repeatsFrom === sourceId)
+}
+
+/**
+ * Build the next occurrence of a recurring task, or null when the task does
+ * not repeat. The successor keeps the task's fields but starts open, planned
+ * for no specific day, and due at the next recurrence date.
+ */
+export function buildRecurringSuccessor(
+  task: Task,
+  newId: string,
+  now: string,
+): Task | null {
+  if (task.repeatRule === 'none') return null
+  return {
+    ...task,
+    id: newId,
+    repeatsFrom: task.id,
+    dueDate: nextTaskDueDate(task),
+    plannedFor: null,
+    completedAt: null,
+    createdAt: now,
+    updatedAt: now,
+  }
 }
 
 export function normaliseRepeatRule(value: string | undefined): RepeatRule {

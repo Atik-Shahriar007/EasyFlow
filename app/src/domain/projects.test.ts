@@ -29,6 +29,7 @@ function makeTask(overrides: Partial<Task> = {}): Task {
     urgencyOverride: null,
     estimateMinutes: null,
     repeatRule: 'none',
+    repeatsFrom: null,
     completedAt: null,
     createdAt: STAMP,
     updatedAt: STAMP,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Task } from './types'
 import {
+  buildRecurringSuccessor,
   filterTasks,
   getQuadrant,
   getQuadrantTasks,
@@ -28,6 +29,7 @@ function makeTask(overrides: Partial<Task> = {}): Task {
     urgencyOverride: null,
     estimateMinutes: null,
     repeatRule: 'none',
+    repeatsFrom: null,
     completedAt: null,
     createdAt: STAMP,
     updatedAt: STAMP,
@@ -163,5 +165,30 @@ describe('task ordering and grouping', () => {
   it('computes the next due date for repeating tasks', () => {
     expect(nextTaskDueDate(makeTask({ dueDate: '2026-12-23', repeatRule: 'weekly' }))).toBe('2026-12-30')
     expect(nextTaskDueDate(makeTask({ dueDate: '2026-01-31', repeatRule: 'monthly' }))).toBe('2026-02-28')
+  })
+
+  it('builds a clean successor occurrence for recurring tasks', () => {
+    const source = makeTask({
+      id: 'source',
+      title: 'Weekly review',
+      dueDate: '2026-12-23',
+      plannedFor: '2026-12-23',
+      repeatRule: 'weekly',
+      isImportant: true,
+      details: 'Check notes',
+    })
+    const successor = buildRecurringSuccessor(source, 'next-1', '2026-12-24T08:00:00.000Z')
+    expect(successor).toMatchObject({
+      id: 'next-1',
+      repeatsFrom: 'source',
+      title: 'Weekly review',
+      dueDate: '2026-12-30',
+      plannedFor: null,
+      completedAt: null,
+      isImportant: true,
+      repeatRule: 'weekly',
+      createdAt: '2026-12-24T08:00:00.000Z',
+    })
+    expect(buildRecurringSuccessor(makeTask({ repeatRule: 'none' }), 'x', STAMP)).toBeNull()
   })
 })
