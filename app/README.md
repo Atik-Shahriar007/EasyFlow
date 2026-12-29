@@ -28,6 +28,7 @@ Requires Node.js 24.
 | `npm run test:watch` | Run tests in watch mode |
 | `npm run test:coverage` | Run tests with coverage reporting |
 | `npm run test:e2e` | Run Playwright end-to-end journeys against the dev server |
+| `npm run verify:rls` | Run live Supabase RLS/RPC checks with two temporary users (needs local env keys) |
 
 Install the Playwright browser once before running e2e locally:
 `npx playwright install chromium`.
@@ -38,45 +39,30 @@ Copy `.env.example` to `.env.local` when local environment values are needed (Ph
 Never commit `.env` files or secrets. Only `VITE_`-prefixed values are exposed to the
 browser bundle; every other credential belongs in server-side or host secrets.
 
-## Current status - Phase 2 (complete local workflows)
+## Current status - Phase 3 (cloud sync implemented, setup pending)
 
-The app is a complete local-mode workspace: everything persists in this browser profile
-and works across reloads without an account.
+The local-mode application from Phase 2 is complete and unchanged for signed-out users.
+Phase 3 adds optional accounts and Supabase sync:
 
-- **Tasks:** create, edit, complete/uncomplete, delete with undo, details, due date,
-  planned day, importance, automatic/overridable urgency, optional estimate,
-  weekly/monthly recurrence with skip, filters with consistent counts, search, and
-  "plan for today". Filters and search sync to the URL.
-- **Today:** a merged plan of tasks planned for today, due today, and overdue; a real
-  progress indicator; and a "Next 7 days" agenda grouped by day.
-- **Notes:** create, edit, delete with undo, pin/unpin, type filter, search, title/recent
-  sorting, and real timestamps.
-- **Projects:** create, edit, archive/restore, delete with confirmation (tasks are kept
-  but unlinked), explicit colours, progress, next-up preview, and a project detail page.
-- **Priority board:** derived 2x2 quadrants from importance x computed urgency (overdue,
-  due today, or due tomorrow), with one-click importance and urgency overrides and Auto
-  reset.
-- **Settings:** versioned JSON backup export and import (with confirmation), version 1
-  prototype-backup migration, erase local workspace, and storage status.
-- **Reliability:** versioned local envelope validated with Zod, corruption recovery with a
-  preserved recovery copy and dismissible warning, and visible save-failure reporting.
-- **Design system:** token-based light theme with dark-theme tokens ready, accessible
-  primitives (Button, Field controls, Dialog with focus trap, Menu, Toast, Badge,
-  EmptyState, PageHeader), responsive shell (desktop sidebar, tablet rail, mobile bottom
-  navigation), keyboard-accessible menus and dialogs.
-- **Tests:** Vitest unit/component tests for domain logic, persistence, provider actions,
-  UI primitives, and routes; Playwright journeys for shell, tasks, notes, projects,
-  priority, and backups/settings.
+- **Auth:** email magic-link sign-in via `/sign-in`, session tracking, sign-out, and
+  permanent account deletion through a Supabase Edge Function (`supabase/functions/delete-account`).
+- **Cloud workspace:** `CloudDataProvider` implements the same data actions as local mode
+  with TanStack Query, optimistic updates, rollback and error toasts, sync status/banner,
+  and invalidated refetch to reconcile server state.
+- **Offline reads:** the workspace query cache is persisted to localStorage for 24h and
+  cleared from memory and storage on sign-out or account switch.
+- **Migration safety:** signing in with existing local data offers an explicit choice to
+  upload it, keep it local, use account data, or replace account data; browser data is
+  never silently deleted.
+- **Backend:** schema with RLS on all tables, ownership triggers, idempotent
+  `complete_task`, transactional `replace_workspace`, and a live RLS verification script
+  (`npm run verify:rls`). See [ADR 0004](../docs/adr/0004-cloud-sync-and-authentication.md)
+  and the [setup guide](../docs/supabase-setup.md).
+- **Tests:** Vitest coverage for mappers, backend query shapes, auth state/cache clearing,
+  cloud optimistic actions, rollbacks, migration prompts, and load-error recovery; local
+  Playwright journeys remain green.
 
-Architecture and decisions are documented in `docs/adr/`; see
-[ADR 0003](../docs/adr/0003-local-persistence-and-data-provider.md) for the local store
-contract and corruption policy.
-
-### Known local-mode limits (resolved in Phase 3)
-
-- Data stays in one browser profile on one device; there is no cross-tab or cross-device
-  sync and no account recovery beyond a downloaded backup.
-- Reminders are in-app due/overdue visibility only; attachments and the sketch pad are
-  excluded from v1.
-- Do not store sensitive personal data in this local preview. Phase 3 connects accounts,
-  Supabase persistence, and deployment.
+Cloud sync is inactive until `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are
+configured. Follow [docs/supabase-setup.md](../docs/supabase-setup.md) for the one-time
+Supabase + Vercel steps, then apply migrations, deploy the Edge Function, and run
+`npm run verify:rls`.

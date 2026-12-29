@@ -35,7 +35,8 @@ The prototype demonstrates a daily dashboard, task creation and completion, note
 - [Production transition plan](docs/production-transition-plan.md) — proposed production scope, architecture choices, and delivery gates.
 - [Production roadmap](docs/production-roadmap.md) — active phase-by-phase production plan, scope decisions, and risks.
 - [Working agreement](docs/working-agreement.md) — autonomous development process and quality gates.
-- Architecture decision records: [production stack](docs/adr/0001-production-stack.md), [task classification and planning model](docs/adr/0002-task-model-importance-urgency-planning.md), [local persistence and data provider](docs/adr/0003-local-persistence-and-data-provider.md).
+- Architecture decision records: [production stack](docs/adr/0001-production-stack.md), [task classification and planning model](docs/adr/0002-task-model-importance-urgency-planning.md), [local persistence and data provider](docs/adr/0003-local-persistence-and-data-provider.md), [cloud sync and authentication](docs/adr/0004-cloud-sync-and-authentication.md).
+- [Supabase and Vercel setup](docs/supabase-setup.md) - one-time owner steps to activate cloud sync.
 - [Prototype feature backlog](docs/feature-backlog.md) — next improvements selected for the concept.
 - [Architecture notes](docs/architecture.md) — prototype boundaries and production decisions.
 - [Prototype guide](prototype/README.md) — screen behavior, local data, and limitations.
@@ -46,4 +47,4 @@ The prototype demonstrates a daily dashboard, task creation and completion, note
 
 The prototype remains available for workflow review and is frozen while the production application is developed in `app/`.
 
-Production development follows the [production roadmap](docs/production-roadmap.md). Phases 0-2 are complete: the `app/` directory now contains a complete, tested, local-mode application with tasks, notes, projects, daily planning, a derived Priority board, backups, and corruption recovery. Accounts, backend sync, and deployment arrive in Phase 3 once the Supabase and Vercel projects are connected. Until then, data stays in one browser and the app must not be used for sensitive personal data.
+Production development follows the [production roadmap](docs/production-roadmap.md). Phases 0-2 delivered a complete local-mode application. Phase 3 adds optional accounts, Supabase sync, offline read cache, backups, and account lifecycle; it is code-complete and awaits the one-time [Supabase/Vercel setup](docs/supabase-setup.md) and live verification before release.
