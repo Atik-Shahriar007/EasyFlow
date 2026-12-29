@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { TaskDraft } from '../domain/validation'
 import { createSnapshot } from '../domain/backup'
 import { useData } from './data-context'
-import { DataProvider } from './DataProvider'
+import { LocalDataProvider } from './LocalDataProvider'
 import { DATA_KEY, type StorageLike } from './localStore'
 
 function createMemoryStorage(initial: Record<string, string> = {}): StorageLike & {
@@ -31,9 +31,9 @@ function createClock(start = Date.parse('2026-12-23T09:00:00.000Z')) {
 function makeWrapper(storage: StorageLike, now = createClock()) {
   return function Wrapper({ children }: { children: ReactNode }) {
     return (
-      <DataProvider storage={storage} now={now}>
+      <LocalDataProvider storage={storage} now={now}>
         {children}
-      </DataProvider>
+      </LocalDataProvider>
     )
   }
 }

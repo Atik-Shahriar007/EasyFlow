@@ -12,7 +12,7 @@ interface DataProviderProps {
   now?: () => string
 }
 
-export function DataProvider({
+export function LocalDataProvider({
   children,
   storage,
   now = () => new Date().toISOString(),
@@ -303,6 +303,8 @@ export function DataProvider({
   }
 
   const value: DataContextValue = {
+    mode: 'local',
+    syncPending: false,
     tasks: data.tasks,
     notes: data.notes,
     projects: data.projects,

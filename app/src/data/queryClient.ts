@@ -22,7 +22,9 @@ export const queryPersister =
     ? createSyncStoragePersister({
         storage: window.localStorage,
         key: QUERY_CACHE_KEY,
-        throttleTime: 500,
+        // Write through synchronously so clearing the cache on sign-out cannot be
+        // overwritten by a delayed throttled write from the previous session.
+        throttleTime: 0,
       })
     : undefined
 

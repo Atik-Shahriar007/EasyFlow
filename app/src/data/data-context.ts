@@ -3,8 +3,11 @@ import type { BackupLists, Note, Project, Task } from '../domain/types'
 import type { NoteDraft, ProjectDraft, TaskDraft } from '../domain/validation'
 
 export type StorageStatus = 'ok' | 'error'
+export type WorkspaceMode = 'local' | 'cloud'
 
 export interface DataContextValue {
+  mode: WorkspaceMode
+  syncPending: boolean
   tasks: Task[]
   notes: Note[]
   projects: Project[]
