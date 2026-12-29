@@ -1,4 +1,6 @@
 import { useRef, useState, type ChangeEvent } from 'react'
+import { useNavigate } from 'react-router'
+import { useAuth } from '../auth/auth-context'
 import { useData } from '../data/data-context'
 import { emptyData } from '../data/localStore'
 import { createSnapshot, parseBackup } from '../domain/backup'
@@ -12,11 +14,15 @@ import styles from './SettingsPage.module.css'
 
 export function SettingsPage() {
   const data = useData()
+  const auth = useAuth()
+  const navigate = useNavigate()
   const { notify } = useToast()
   const today = toLocalISODate()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [pendingImport, setPendingImport] = useState<BackupLists | null>(null)
   const [confirmingReset, setConfirmingReset] = useState(false)
+  const [confirmingDeleteAccount, setConfirmingDeleteAccount] = useState(false)
+  const cloud = data.mode === 'cloud'
 
   function handleExport() {
     const snapshot = createSnapshot(
@@ -59,24 +65,72 @@ export function SettingsPage() {
     ? `${countLabel(pendingImport.tasks.length, 'task', 'tasks')}, ${countLabel(pendingImport.notes.length, 'note', 'notes')}, and ${countLabel(pendingImport.projects.length, 'project', 'projects')}`
     : ''
 
+  const replaceScope = cloud ? 'your EasyFlow account' : 'this browser'
+  const eraseTitle = cloud ? 'Erase workspace data?' : 'Erase all local data?'
+  const eraseDescription = cloud
+    ? 'Every task, note, and project in your EasyFlow account will be permanently removed. Data stored locally in this browser is not affected. This cannot be undone.'
+    : 'Every task, note, and project stored in this browser will be permanently removed. This cannot be undone.'
+  const eraseConfirmLabel = cloud ? 'Erase workspace' : 'Erase everything'
+
+  const storageCopy =
+    data.storageStatus === 'ok'
+      ? cloud
+        ? 'Changes sync to your EasyFlow account and are cached in this browser for offline reading.'
+        : 'Changes are saved automatically in this browser on this device. They are not synced to an account yet.'
+      : cloud
+        ? `EasyFlow could not reach sync${data.storageError ? `: ${data.storageError}` : '.'} Cached data remains visible, and pending changes may not be saved.`
+        : `Changes are not being saved${data.storageError ? `: ${data.storageError}` : '.'} Keep this tab open or free up storage space.`
+
   return (
     <>
       <PageHeader
         eyebrow="Your workspace"
         title="Settings"
-        description="Manage the data stored in this browser."
+        description="Manage your account and workspace data."
       />
 
       <div className={styles.stack}>
+        <section className={styles.section} aria-labelledby="account-heading">
+          <h2 id="account-heading" className={styles.sectionTitle}>
+            Account
+          </h2>
+          {auth.status === 'signed-in' ? (
+            <>
+              <p className={styles.sectionText}>
+                Signed in as <strong>{auth.user?.email}</strong>. Your tasks, notes, and
+                projects sync to your EasyFlow account and stay cached in this browser for
+                offline reading.
+              </p>
+              <div className={styles.actions}>
+                <Button variant="secondary" onClick={() => void auth.signOut()}>
+                  Sign out
+                </Button>
+                <Button variant="danger" onClick={() => setConfirmingDeleteAccount(true)}>
+                  Delete account
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className={styles.sectionText}>
+                {auth.configured
+                  ? "You're using a local workspace stored only in this browser. Sign in to sync tasks, notes, and projects across devices."
+                  : "You're using a local workspace stored only in this browser. Cloud sync isn't configured in this build."}
+              </p>
+              {auth.configured && (
+                <div className={styles.actions}>
+                  <Button onClick={() => navigate('/sign-in')}>Sign in</Button>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+
         <section className={styles.section} aria-labelledby="storage-heading">
           <h2 id="storage-heading" className={styles.sectionTitle}>
-            Local storage
+            {cloud ? 'Sync and storage' : 'Local storage'}
           </h2>
-          <p className={styles.sectionText}>
-            {data.storageStatus === 'ok'
-              ? 'Changes are saved automatically in this browser on this device. They are not synced to an account yet.'
-              : `Changes are not being saved${data.storageError ? `: ${data.storageError}` : '.'} Keep this tab open or free up storage space.`}
-          </p>
+          <p className={styles.sectionText}>{storageCopy}</p>
         </section>
 
         <section className={styles.section} aria-labelledby="backup-heading">
@@ -85,7 +139,7 @@ export function SettingsPage() {
           </h2>
           <p className={styles.sectionText}>
             Export a versioned JSON backup of your tasks, notes, and projects. Importing
-            replaces the data in this browser after you confirm. Older prototype backups
+            replaces the data in {replaceScope} after you confirm. Older prototype backups
             are migrated automatically.
           </p>
           <div className={styles.actions}>
@@ -106,28 +160,29 @@ export function SettingsPage() {
 
         <section className={styles.section} aria-labelledby="reset-heading">
           <h2 id="reset-heading" className={styles.sectionTitle}>
-            Erase local data
+            {cloud ? 'Erase workspace data' : 'Erase local data'}
           </h2>
           <p className={styles.sectionText}>
-            Remove every task, note, and project stored in this browser. Export a backup
-            first if you want to keep a copy.
+            {cloud
+              ? 'Remove every task, note, and project from your EasyFlow account. Export a backup first if you want to keep a copy; local browser data is not changed.'
+              : 'Remove every task, note, and project stored in this browser. Export a backup first if you want to keep a copy.'}
           </p>
           <div className={styles.actions}>
             <Button variant="danger" onClick={() => setConfirmingReset(true)}>
-              Erase local workspace
+              {cloud ? 'Erase workspace data' : 'Erase local workspace'}
             </Button>
           </div>
         </section>
 
         <section className={styles.section} aria-labelledby="about-heading">
           <h2 id="about-heading" className={styles.sectionTitle}>
-            About this preview
+            About EasyFlow
           </h2>
           <p className={styles.sectionText}>
-            EasyFlow&apos;s production app is being built in phases. This build keeps all
-            data locally in your browser; accounts, multi-device sync, and reminders arrive
-            when the backend is connected. The prototype in <code>prototype/</code> is kept
-            frozen as a reference.
+            EasyFlow works locally without an account, and can sync through your own
+            Supabase-backed EasyFlow account when cloud sync is configured. Data is private
+            by default and protected per user. The prototype in <code>prototype/</code> is
+            kept frozen as a reference.
           </p>
         </section>
       </div>
@@ -135,7 +190,7 @@ export function SettingsPage() {
       <ConfirmDialog
         open={pendingImport !== null}
         title="Replace workspace with backup?"
-        description={`This replaces everything currently in this browser with ${importSummary} from the backup.`}
+        description={`This replaces everything currently in ${replaceScope} with ${importSummary} from the backup.`}
         confirmLabel="Replace workspace"
         tone="danger"
         onCancel={() => setPendingImport(null)}
@@ -149,14 +204,29 @@ export function SettingsPage() {
       />
       <ConfirmDialog
         open={confirmingReset}
-        title="Erase all local data?"
-        description="Every task, note, and project stored in this browser will be permanently removed. This cannot be undone."
-        confirmLabel="Erase everything"
+        title={eraseTitle}
+        description={eraseDescription}
+        confirmLabel={eraseConfirmLabel}
         onCancel={() => setConfirmingReset(false)}
         onConfirm={() => {
           setConfirmingReset(false)
           data.replaceAll(emptyData())
           notify('Workspace cleared.')
+        }}
+      />
+      <ConfirmDialog
+        open={confirmingDeleteAccount}
+        title="Delete your EasyFlow account?"
+        description="This permanently deletes your account and every synced task, note, and project, and cannot be undone. Any local browser workspace is not affected."
+        confirmLabel="Delete account permanently"
+        onCancel={() => setConfirmingDeleteAccount(false)}
+        onConfirm={() => {
+          setConfirmingDeleteAccount(false)
+          void (async () => {
+            const result = await auth.deleteAccount()
+            if (result.error) notify(result.error, { tone: 'error' })
+            else notify('Account deleted.')
+          })()
         }}
       />
     </>

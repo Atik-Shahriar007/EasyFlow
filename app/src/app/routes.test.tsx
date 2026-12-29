@@ -37,6 +37,7 @@ const sections: [string, string][] = [
   ['/priority', 'Priority'],
   ['/focus', 'Focus'],
   ['/settings', 'Settings'],
+  ['/sign-in', 'Sign in to EasyFlow'],
 ]
 
 describe('app routes and shell', () => {
@@ -71,6 +72,14 @@ describe('app routes and shell', () => {
     expect(screen.getByText('Saved locally')).toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: 'Data and settings' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
+  })
+
+  it('links to the sign-in page, which explains when cloud sync is unconfigured', async () => {
+    const user = userEvent.setup()
+    renderAt('/')
+    await user.click(screen.getByRole('link', { name: 'Sign in' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Sign in to EasyFlow' })).toBeInTheDocument()
+    expect(screen.getByText('Cloud sync is not configured in this build.')).toBeInTheDocument()
   })
 
   it('renders a not-found page for unknown routes and returns to Today', async () => {
