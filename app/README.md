@@ -40,26 +40,30 @@ Copy `.env.example` to `.env.local` when local environment values are needed (Ph
 Never commit `.env` files or secrets. Only `VITE_`-prefixed values are exposed to the
 browser bundle; every other credential belongs in server-side or host secrets.
 
-## Current status - Phase 3 complete, Phase 4 in progress
+## Current status - Phase 4 complete, Phase 5 next
 
-Cloud sync is live and verified: Supabase schema/RLS/RPCs, delete-account Edge Function,
-magic-link authentication, and the Vercel production deployment at
-https://easy-flow-xi.vercel.app/ (including SPA fallback routing in `vercel.json`).
+Cloud sync is live and verified at https://easy-flow-xi.vercel.app/, and the keyboard-first
+workflow layer is complete.
 
-- **Auth:** email magic-link sign-in via `/sign-in`, session tracking, sign-out, and
-  permanent account deletion through a Supabase Edge Function.
-- **Cloud workspace:** `CloudDataProvider` shares the local provider's data contract with
-  TanStack Query, optimistic updates, rollback and error toasts, and sync status/banner.
-- **Offline reads:** workspace query cache persisted to localStorage (24h) and cleared
-  from memory and storage on sign-out or account switch.
-- **Migration safety:** signing in with existing local data offers an explicit choice
-  (upload / keep local / use account data / replace account data); browser data is never
-  silently deleted.
-- **Live verification:** `npm run verify:rls` (10 checks including Edge Function cascade)
-  and `npm run verify:cloud` (6 browser checks; set `EASYFLOW_APP_URL` to target a
-  deployment). All pass against production.
-- **Tests:** 99+ Vitest tests and 17 local Playwright journeys plus live Supabase checks.
-  Vitest uses an isolated `envDir` so local `.env.local` values never affect tests.
+- **Search and commands (`Ctrl/Cmd+K`, `/`, or the top-bar search button):** searches tasks,
+  notes, and projects plus quick actions; `↑`/`↓`/`Enter` navigation; results deep-link to
+  the task/note edit dialog (`/tasks?task=...`, `/notes?note=...`), project pages, or create
+  dialogs (`?new=1`); fully keyboard accessible.
+- **Keyboard shortcuts:** `N` opens quick task capture anywhere (ignored while typing or
+  when a modal is open), `?` opens the shortcut guide, `Esc` closes dialogs/search; a
+  shortcut reference is also shown in Settings.
+- **Planning polish:** task actions now include plan/remove for today and tomorrow, feeding
+  the Today plan and Next 7 days agenda.
+- **Auth and cloud workspace:** email magic-link sign-in via `/sign-in`, optional local mode,
+  optimised TanStack Query sync with offline read cache cleared on sign-out, explicit
+  migration choice when local and account data coexist, export/import, and account deletion
+  via the deployed Edge Function.
+- **Backend security:** RLS on every table, ownership triggers, idempotent `complete_task`,
+  transactional `replace_workspace`, and live verification scripts (`npm run verify:rls`,
+  `npm run verify:cloud`) — all passing against production.
+- **Tests:** 104 Vitest unit/component tests, 20 local Playwright journeys including
+  command palette/deep-link/shortcut coverage, plus live Supabase security and production
+  browser checks. Vitest uses an isolated `envDir` so local env files never affect tests.
 
 See [ADR 0004](../docs/adr/0004-cloud-sync-and-authentication.md) and the
-[setup guide](../docs/supabase-setup.md) for the cloud architecture and one-time setup.
+[setup guide](../docs/supabase-setup.md) for architecture and one-time setup details.
