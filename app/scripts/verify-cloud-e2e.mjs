@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
@@ -131,6 +131,7 @@ try {
   step('authenticated session loads the synced cloud workspace')
 
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Tasks' }).click()
+  await page.getByRole('heading', { level: 1, name: 'Tasks' }).waitFor()
   await page.getByRole('button', { name: 'New task' }).click()
   const dialog = page.getByRole('dialog', { name: 'Add a task' })
   await dialog.getByLabel('Title').fill('Cloud sync task')
@@ -189,6 +190,97 @@ try {
   await secondPage.getByRole('button', { name: 'Edit task: Cloud sync task' }).waitFor()
   await secondPage.getByText('Synced', { exact: true }).waitFor()
   step('fresh sign-in restores the cloud workspace across sessions')
+
+  async function waitForCount(table, expected) {
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      const { data, error } = await admin.from(table).select('id').eq('user_id', userId)
+      if (error) throw error
+      if ((data?.length ?? 0) === expected) return data
+      await new Promise((resolveDelay) => setTimeout(resolveDelay, 250))
+    }
+    throw new Error(`Timed out waiting for ${expected} rows in ${table}`)
+  }
+
+  // Focus session logging + backup/restore drill against production.
+  const nowDate = new Date()
+  const midday = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate(), 10, 0, 0)
+  await secondPage.clock.install({ time: midday })
+  await secondPage.goto(`${appUrl}/focus`, { waitUntil: 'networkidle' })
+  await secondPage.getByRole('heading', { level: 1, name: 'Focus' }).waitFor()
+  await secondPage.getByRole('button', { name: /Cloud sync task/ }).click()
+  await secondPage.getByRole('button', { name: '5 min Short break' }).click()
+  await secondPage.getByRole('button', { name: 'Start focus' }).click()
+  await secondPage.clock.fastForward(5 * 60 * 1000 + 500)
+  await secondPage.getByRole('button', { name: 'Start focus' }).waitFor()
+  await waitForCount('focus_sessions', 1)
+  step('focus session is logged to Supabase')
+
+  await secondPage.goto(`${appUrl}/notes`, { waitUntil: 'networkidle' })
+  await secondPage.getByRole('heading', { level: 1, name: 'Notes' }).waitFor()
+  await secondPage.getByRole('button', { name: 'New note' }).click()
+  const noteDialog = secondPage.getByRole('dialog', { name: 'Capture a thought' })
+  await noteDialog.getByLabel('Title').fill('Drill note')
+  await noteDialog.getByLabel('Your note').fill('Backup and restore drill')
+  await noteDialog.getByRole('button', { name: 'Save note' }).click()
+  await noteDialog.waitFor({ state: 'hidden' })
+  await waitForCount('notes', 1)
+
+  await secondPage.goto(`${appUrl}/projects`, { waitUntil: 'networkidle' })
+  await secondPage.getByRole('heading', { level: 1, name: 'Projects' }).waitFor()
+  await secondPage.getByRole('button', { name: 'New project' }).click()
+  const projectDialog = secondPage.getByRole('dialog', { name: 'Start a project' })
+  await projectDialog.getByLabel('Project name').fill('Drill project')
+  await projectDialog.getByRole('button', { name: 'Create project' }).click()
+  await projectDialog.waitFor({ state: 'hidden' })
+  await waitForCount('projects', 1)
+
+  await secondPage.goto(`${appUrl}/settings`, { waitUntil: 'networkidle' })
+  await secondPage.getByRole('heading', { level: 1, name: 'Settings' }).waitFor()
+  const downloadPromise = secondPage.waitForEvent('download')
+  await secondPage.getByRole('button', { name: 'Export backup' }).click()
+  const download = await downloadPromise
+  const backupPath = await download.path()
+  const backupText = readFileSync(backupPath, 'utf8')
+  const backup = JSON.parse(backupText)
+  assert.equal(backup.format, 'easyflow-backup')
+  assert.equal(backup.version, 3)
+  assert.ok(backup.tasks.some((task) => task.title === 'Cloud sync task'))
+  assert.ok(backup.notes.some((note) => note.title === 'Drill note'))
+  assert.ok(backup.projects.some((project) => project.name === 'Drill project'))
+  assert.equal(backup.focusSessions.length, 1)
+  step('backup export contains synced tasks, notes, projects, and focus session (format v3)')
+
+  await secondPage.getByRole('button', { name: 'Erase workspace data' }).click()
+  const eraseDialog = secondPage.getByRole('dialog', { name: 'Erase workspace data?' })
+  await eraseDialog.getByRole('button', { name: 'Erase workspace' }).click()
+  await eraseDialog.waitFor({ state: 'hidden' })
+  await waitForCount('tasks', 0)
+  await waitForCount('notes', 0)
+  await waitForCount('projects', 0)
+  await waitForCount('focus_sessions', 0)
+  step('erasing the account workspace removes tasks, notes, projects, and focus sessions')
+
+  await secondPage.getByLabel('Import backup file').setInputFiles({
+    name: 'easyflow-backup-drill.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(backupText),
+  })
+  const importDialog = secondPage.getByRole('dialog', { name: 'Replace workspace with backup?' })
+  await importDialog.getByRole('button', { name: 'Replace workspace' }).click()
+  await importDialog.waitFor({ state: 'hidden' })
+  const restoredTasks = await waitForCount('tasks', 1)
+  assert.equal(restoredTasks.length, 1)
+  await waitForCount('notes', 1)
+  await waitForCount('projects', 1)
+  await waitForCount('focus_sessions', 1)
+
+  await secondPage.goto(`${appUrl}/tasks`, { waitUntil: 'networkidle' })
+  await secondPage.getByRole('button', { name: 'Edit task: Cloud sync task' }).waitFor()
+  await secondPage.goto(`${appUrl}/notes`, { waitUntil: 'networkidle' })
+  await secondPage.getByRole('button', { name: 'Edit note: Drill note' }).waitFor()
+  await secondPage.goto(`${appUrl}/projects`, { waitUntil: 'networkidle' })
+  await secondPage.getByRole('link', { name: 'Drill project' }).waitFor()
+  step('importing the backup restores tasks, notes, projects, and focus session to Supabase')
 
   console.log(`\nAll ${passed.length} live cloud checks passed.`)
 } catch (error) {
