@@ -120,6 +120,7 @@ test('key routes have no WCAG A/AA axe violations in light and dark themes', asy
     '/priority',
     '/focus',
     '/settings',
+    '/privacy',
   ]
   const failures: string[] = []
 

@@ -26,6 +26,9 @@ export const FocusPage = lazy(() =>
 export const SettingsPage = lazy(() =>
   import('../pages/SettingsPage').then((module) => ({ default: module.SettingsPage })),
 )
+export const PrivacyPage = lazy(() =>
+  import('../pages/PrivacyPage').then((module) => ({ default: module.PrivacyPage })),
+)
 export const SignInPage = lazy(() =>
   import('../pages/SignInPage').then((module) => ({ default: module.SignInPage })),
 )

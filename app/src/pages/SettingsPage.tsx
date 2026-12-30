@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/auth-context'
 import { useData } from '../data/data-context'
 import { emptyData } from '../data/localStore'
@@ -237,11 +237,24 @@ export function SettingsPage() {
             About EasyFlow
           </h2>
           <p className={styles.sectionText}>
-            EasyFlow works locally without an account, and can sync through your own
-            Supabase-backed EasyFlow account when cloud sync is configured. Data is private
-            by default and protected per user. The prototype in <code>prototype/</code> is
-            kept frozen as a reference.
+            EasyFlow works locally without an account, and can sync through an EasyFlow
+            account when cloud sync is configured. Data is private by default and protected
+            per user. The prototype in <code>prototype/</code> is kept frozen as a
+            reference.
           </p>
+          <div className={styles.actions}>
+            <Link to="/privacy" className={styles.textLink}>
+              Privacy &amp; support
+            </Link>
+            <a
+              href="https://github.com/Atik-Shahriar007/EasyFlow/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.textLink}
+            >
+              Report an issue
+            </a>
+          </div>
         </section>
       </div>
 

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup as cleanupRender, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
@@ -37,6 +37,7 @@ const sections: [string, string][] = [
   ['/priority', 'Priority'],
   ['/focus', 'Focus'],
   ['/settings', 'Settings'],
+  ['/privacy', 'Privacy & support'],
   ['/sign-in', 'Sign in to EasyFlow'],
 ]
 
@@ -92,6 +93,24 @@ describe('app routes and shell', () => {
       await screen.findByRole('heading', { level: 1, name: 'Sign in to EasyFlow' }),
     ).toBeInTheDocument()
     expect(screen.getByText('Cloud sync is not configured in this build.')).toBeInTheDocument()
+  })
+
+  it('links to privacy and support from settings and sign-in', async () => {
+    const user = userEvent.setup()
+    renderAt('/settings')
+    await screen.findByRole('heading', { level: 1, name: 'Settings' })
+    await user.click(screen.getByRole('link', { name: 'Privacy & support' }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Privacy & support' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'github.com/Atik-Shahriar007/EasyFlow/issues' }),
+    ).toHaveAttribute('href', 'https://github.com/Atik-Shahriar007/EasyFlow/issues')
+
+    cleanupRender()
+    renderAt('/sign-in')
+    await screen.findByRole('heading', { level: 1, name: 'Sign in to EasyFlow' })
+    expect(screen.getByRole('link', { name: 'Privacy & support' })).toBeInTheDocument()
   })
 
   it('renders a not-found page for unknown routes and returns to Today', async () => {

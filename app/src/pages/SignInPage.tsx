@@ -105,7 +105,8 @@ export function SignInPage() {
 
         <p className={styles.footnote}>
           Prefer not to sign in? <Link to="/">Continue with a local workspace</Link> stored
-          only in this browser.
+          only in this browser. See <Link to="/privacy">Privacy &amp; support</Link> for
+          how data is handled.
         </p>
       </div>
     </main>

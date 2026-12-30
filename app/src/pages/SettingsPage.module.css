@@ -97,3 +97,12 @@
     gap: var(--space-1);
   }
 }
+
+.textLink {
+  border-radius: var(--radius-xs);
+  color: var(--color-accent-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
