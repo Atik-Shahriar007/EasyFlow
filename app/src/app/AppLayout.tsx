@@ -1,15 +1,51 @@
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
-import { cx } from '../lib/cx'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/auth-context'
 import { useData } from '../data/data-context'
+import { CommandPalette } from '../features/search/CommandPalette'
+import { KeyboardShortcutsDialog } from '../features/search/KeyboardShortcutsDialog'
+import { cx } from '../lib/cx'
 import { Icon } from '../ui/Icon'
 import { NAV_ITEMS, pageTitle } from './navigation'
 import styles from './AppLayout.module.css'
 
 export function AppLayout() {
   const location = useLocation()
+  const navigate = useNavigate()
   const data = useData()
   const auth = useAuth()
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setPaletteOpen(true)
+        return
+      }
+      const target = event.target
+      const typing =
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+      if (typing || event.altKey || event.ctrlKey || event.metaKey) return
+      if (document.querySelector('[aria-modal="true"]')) return
+
+      if (event.key === '/') {
+        event.preventDefault()
+        setPaletteOpen(true)
+      } else if (event.key === '?') {
+        event.preventDefault()
+        setShortcutsOpen(true)
+      } else if (event.key.toLowerCase() === 'n') {
+        event.preventDefault()
+        navigate('/tasks?new=1')
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [navigate])
 
   const cloud = data.mode === 'cloud'
   const pending = cloud && data.syncPending
@@ -48,10 +84,20 @@ export function AppLayout() {
         </Link>
         <div className={styles.topbarRight}>
           <span className={styles.pageContext}>{pageTitle(location.pathname)}</span>
+          <button
+            type="button"
+            className={styles.iconLink}
+            aria-label="Search and commands"
+            title="Search and commands (Ctrl+K or /)"
+            onClick={() => setPaletteOpen(true)}
+          >
+            <Icon name="search" size={18} />
+          </button>
           <span
             className={cx(styles.saveStatus, statusError && styles.saveError)}
             role="status"
             aria-live="polite"
+            aria-label={saveLabel}
             title={data.storageError ?? undefined}
           >
             <span
@@ -62,7 +108,9 @@ export function AppLayout() {
               )}
               aria-hidden="true"
             />
-            {saveLabel}
+            <span className={styles.saveStatusText} aria-hidden="true">
+              {saveLabel}
+            </span>
           </span>
           {auth.status === 'signed-in' ? (
             <Link
@@ -130,6 +178,19 @@ export function AppLayout() {
           <Outlet />
         </div>
       </main>
+
+      {paletteOpen && (
+        <CommandPalette
+          onClose={() => setPaletteOpen(false)}
+          onShowShortcuts={() => {
+            setPaletteOpen(false)
+            setShortcutsOpen(true)
+          }}
+        />
+      )}
+      {shortcutsOpen && (
+        <KeyboardShortcutsDialog onClose={() => setShortcutsOpen(false)} />
+      )}
     </div>
   )
 }

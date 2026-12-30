@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cx } from '../lib/cx'
 import { Icon } from './Icon'
@@ -41,7 +41,7 @@ export function Dialog({
     onCloseRef.current = onClose
   }, [onClose])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return
     const dialog = dialogRef.current
     if (!dialog) return
@@ -61,13 +61,15 @@ export function Dialog({
       dialog
     initial.focus()
 
-    function handleKeyDown(event: KeyboardEvent) {
+    function handleDocumentKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault()
         event.stopPropagation()
         onCloseRef.current()
-        return
       }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
       if (event.key !== 'Tab') return
 
       const items = getFocusable()
@@ -95,8 +97,10 @@ export function Dialog({
     }
 
     dialog.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('keydown', handleDocumentKeyDown)
     return () => {
       dialog.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('keydown', handleDocumentKeyDown)
       document.body.style.overflow = previousOverflow
       if (previouslyFocused?.isConnected) previouslyFocused.focus()
     }
