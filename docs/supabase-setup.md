@@ -82,6 +82,15 @@ cd app
 npm run verify:rls
 ```
 
+With `.env.rls.local` present (service-role key), also verify the real browser cloud
+sync flow locally (starts its own Vite server, creates and removes a temporary user):
+
+```powershell
+npm run verify:cloud
+```
+
+To verify a deployed environment instead, pass `EASYFLOW_APP_URL=https://<deployment>/`.
+
 ## 4. Connect Vercel through GitHub
 
 1. At <https://vercel.com/new>, import the GitHub repository
@@ -100,6 +109,9 @@ npm run verify:rls
 
 - Open the preview/production URL, choose **Sign in**, request a magic link, and complete
   the email link flow. You should see the top bar show **Synced** and your email/avatar.
+- Optionally run the live browser check against the deployment:
+  `EASYFLOW_APP_URL=https://<deployment>/ npm run verify:cloud` (with
+  `SUPABASE_SERVICE_ROLE_KEY` set locally).
 - Sign out and confirm the local workspace is still accessible and the cached cloud data
   is cleared.
 - Optional: delete a test account from Settings → **Delete account** and confirm the

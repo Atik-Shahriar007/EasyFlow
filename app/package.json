@@ -13,7 +13,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "preview": "vite preview",
-    "verify:rls": "node scripts/verify-rls.mjs"
+    "verify:rls": "node scripts/verify-rls.mjs",
+    "verify:cloud": "node scripts/verify-cloud-e2e.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

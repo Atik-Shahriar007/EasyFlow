@@ -66,9 +66,9 @@ async function signIn(email, password) {
   const client = createClient(url, anonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   })
-  const { error } = await client.auth.signInWithPassword({ email, password })
+  const { data, error } = await client.auth.signInWithPassword({ email, password })
   if (error) throw error
-  return client
+  return { client, session: data.session }
 }
 
 function taskRow(overrides) {
@@ -91,8 +91,8 @@ function taskRow(overrides) {
 try {
   userA = await createUser(emailA, passwordA)
   userB = await createUser(emailB, passwordB)
-  const clientA = await signIn(emailA, passwordA)
-  const clientB = await signIn(emailB, passwordB)
+  const { client: clientA } = await signIn(emailA, passwordA)
+  const { client: clientB, session: sessionB } = await signIn(emailB, passwordB)
 
   const { data: profilesA } = await clientA.from('profiles').select('id')
   assert.deepEqual(profilesA.map((row) => row.id), [userA.id])
@@ -260,7 +260,27 @@ try {
   assert.equal(bTasks[0].id, replacementTaskId)
   step('replace_workspace is scoped to the authenticated user')
 
-  console.log(`\nAll ${passed.length} RLS and RPC checks passed.`)
+  const deleteResponse = await fetch(`${url}/functions/v1/delete-account`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${sessionB.access_token}`,
+      apikey: anonKey,
+    },
+  })
+  assert.equal(deleteResponse.status, 204, 'delete-account Edge Function should return 204')
+  const { error: deletedUserError } = await admin.auth.admin.getUserById(userB.id)
+  assert.ok(deletedUserError, 'deleted auth user should no longer exist')
+  const { data: leftoverTasks, error: leftoverError } = await admin
+    .from('tasks')
+    .select('id')
+    .eq('user_id', userB.id)
+  if (leftoverError) throw leftoverError
+  assert.equal(leftoverTasks.length, 0, 'deleting the account must cascade project data')
+  const { data: aTasksAfterDelete } = await clientA.from('tasks').select('id')
+  assert.ok(aTasksAfterDelete.length >= 1, 'deleting user B must not affect user A data')
+  step('delete-account Edge Function deletes the account and cascades data')
+
+  console.log(`\nAll ${passed.length} RLS, RPC, and account-lifecycle checks passed.`)
 } catch (error) {
   console.error('RLS verification failed:', error)
   process.exitCode = 1

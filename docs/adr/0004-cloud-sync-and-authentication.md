@@ -101,7 +101,11 @@ local workflow intact and avoiding data loss on first sign-in.
 - Unit/component tests cover mappers, backend query shapes, auth flows, cache clearing,
   optimistic cloud actions/rollbacks, migration prompts, and error recovery.
 - A live `scripts/verify-rls.mjs` check creates two temporary users and asserts cross-user
-  read/write denial, ownership trigger rejection, RPC idempotency, and workspace
-  replacement isolation against a real Supabase project.
-- Staging deployment and the live RLS script require the owner's Supabase/Vercel setup
+  read/write denial, ownership trigger rejection, RPC idempotency, workspace replacement
+  isolation, and delete-account Edge Function cascade against a real Supabase project.
+- A live `scripts/verify-cloud-e2e.mjs` check drives the real browser against Supabase:
+  authenticated workspace load, optimistic creation persisted server-side, reload
+  persistence, sign-out cache clearing, local-workspace separation, and fresh sign-in
+  restoration.
+- The live checks and staging deployment require the owner's Supabase/Vercel setup
   (tracked in `docs/supabase-setup.md`).

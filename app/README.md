@@ -28,7 +28,8 @@ Requires Node.js 24.
 | `npm run test:watch` | Run tests in watch mode |
 | `npm run test:coverage` | Run tests with coverage reporting |
 | `npm run test:e2e` | Run Playwright end-to-end journeys against the dev server |
-| `npm run verify:rls` | Run live Supabase RLS/RPC checks with two temporary users (needs local env keys) |
+| `npm run verify:rls` | Run live Supabase RLS/RPC/account-deletion checks with two temporary users (needs local env keys) |
+| `npm run verify:cloud` | Run live browser cloud-sync checks against Supabase with a temporary user (starts its own dev server) |
 
 Install the Playwright browser once before running e2e locally:
 `npx playwright install chromium`.

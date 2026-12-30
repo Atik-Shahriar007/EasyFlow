@@ -47,4 +47,4 @@ The prototype demonstrates a daily dashboard, task creation and completion, note
 
 The prototype remains available for workflow review and is frozen while the production application is developed in `app/`.
 
-Production development follows the [production roadmap](docs/production-roadmap.md). Phases 0-2 delivered a complete local-mode application. Phase 3 adds optional accounts, Supabase sync, offline read cache, backups, and account lifecycle; it is code-complete and awaits the one-time [Supabase/Vercel setup](docs/supabase-setup.md) and live verification before release.
+Production development follows the [production roadmap](docs/production-roadmap.md). Phases 0-2 delivered a complete local-mode application. Phase 3 cloud sync is implemented and verified live against Supabase (schema/RLS/RPCs, delete-account Edge Function, browser sync). Remaining before Phase 3 closes: Vercel staging deployment and the interactive magic-link sign-in check, per [docs/supabase-setup.md](docs/supabase-setup.md).
