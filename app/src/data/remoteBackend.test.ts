@@ -1,9 +1,19 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { describe, expect, it, vi } from 'vitest'
-import type { Task } from '../domain/types'
+import type { FocusSession, Task } from '../domain/types'
 import { BackendError, createSupabaseBackend } from './remoteBackend'
 
 const STAMP = '2026-12-23T12:00:00.000Z'
+
+const session: FocusSession = {
+  id: 'session-1',
+  taskId: 'task-1',
+  startedAt: '2026-12-23T09:00:00.000Z',
+  endedAt: '2026-12-23T09:25:00.000Z',
+  durationSeconds: 1500,
+  createdAt: STAMP,
+  updatedAt: STAMP,
+}
 
 const task: Task = {
   id: 'task-1',
@@ -139,18 +149,31 @@ describe('Supabase backend', () => {
                   updated_at: STAMP,
                 },
               ]
-            : [
-                {
-                  id: 'p1',
-                  user_id: 'u1',
-                  name: 'Project',
-                  description: '',
-                  color: 'blue',
-                  archived_at: null,
-                  created_at: STAMP,
-                  updated_at: STAMP,
-                },
-              ]
+            : table === 'focus_sessions'
+              ? [
+                  {
+                    id: 's1',
+                    user_id: 'u1',
+                    task_id: 't1',
+                    started_at: '2026-12-23T09:00:00.000Z',
+                    ended_at: '2026-12-23T09:25:00.000Z',
+                    duration_seconds: 1500,
+                    created_at: STAMP,
+                    updated_at: STAMP,
+                  },
+                ]
+              : [
+                  {
+                    id: 'p1',
+                    user_id: 'u1',
+                    name: 'Project',
+                    description: '',
+                    color: 'blue',
+                    archived_at: null,
+                    created_at: STAMP,
+                    updated_at: STAMP,
+                  },
+                ]
       return {
         select: () => ({
           eq: () => ({
@@ -167,6 +190,7 @@ describe('Supabase backend', () => {
     expect(workspace.tasks[0]).toMatchObject({ id: 't1', title: 'Task' })
     expect(workspace.notes[0]).toMatchObject({ id: 'n1', tag: 'Personal' })
     expect(workspace.projects[0]).toMatchObject({ id: 'p1', color: 'blue' })
+    expect(workspace.focusSessions[0]).toMatchObject({ id: 's1', taskId: 't1', durationSeconds: 1500 })
     expect(records).toEqual([])
   })
 
@@ -187,6 +211,7 @@ describe('Supabase backend', () => {
     await backend.updateTask({ ...task, title: 'Updated' })
     await backend.deleteTask('task-1')
     await backend.deleteProject('project-1')
+    await backend.insertFocusSession('u1', session)
 
     expect(records).toEqual(
       expect.arrayContaining([
@@ -211,6 +236,16 @@ describe('Supabase backend', () => {
           operation: 'delete',
           filters: { id: 'project-1' },
         }),
+        expect.objectContaining({
+          table: 'focus_sessions',
+          operation: 'insert',
+          payload: expect.objectContaining({
+            id: 'session-1',
+            user_id: 'u1',
+            task_id: 'task-1',
+            duration_seconds: 1500,
+          }),
+        }),
       ]),
     )
   })
@@ -220,7 +255,7 @@ describe('Supabase backend', () => {
     const backend = createSupabaseBackend(client)
 
     await backend.completeTask('task-1', 'task-2', '2026-12-23')
-    await backend.replaceWorkspace({ tasks: [task], notes: [], projects: [] })
+    await backend.replaceWorkspace({ tasks: [task], notes: [], projects: [], focusSessions: [] })
 
     expect(records).toEqual([
       {
@@ -229,7 +264,7 @@ describe('Supabase backend', () => {
       },
       {
         rpc: 'replace_workspace',
-        params: { p_payload: { tasks: [task], notes: [], projects: [] } },
+        params: { p_payload: { tasks: [task], notes: [], projects: [], focusSessions: [] } },
       },
     ])
   })

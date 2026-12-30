@@ -296,6 +296,40 @@ describe('notes and projects', () => {
     expect(result.current.tasks[0]?.projectId).toBeNull()
   })
 
+  it('adds focus sessions and can stop a recurring task', () => {
+    const storage = createMemoryStorage()
+    const { result } = renderHook(() => useData(), { wrapper: makeWrapper(storage) })
+
+    let taskId = ''
+    act(() => {
+      taskId = result.current.createTask({
+        ...baseDraft,
+        repeatRule: 'weekly',
+        estimateMinutes: 30,
+      }).id
+    })
+    act(() => {
+      result.current.addFocusSession({
+        taskId,
+        startedAt: '2026-12-23T09:00:00.000Z',
+        endedAt: '2026-12-23T09:25:00.000Z',
+        durationSeconds: 1500,
+      })
+    })
+    expect(result.current.focusSessions).toHaveLength(1)
+    expect(result.current.focusSessions[0]).toMatchObject({ taskId, durationSeconds: 1500 })
+
+    act(() => {
+      result.current.setTaskRepeatRule(taskId, 'none')
+    })
+    expect(result.current.tasks[0]?.repeatRule).toBe('none')
+
+    act(() => {
+      result.current.deleteTask(taskId)
+    })
+    expect(result.current.focusSessions[0]?.taskId).toBeNull()
+  })
+
   it('replaces all data when importing a backup', () => {
     const storage = createMemoryStorage()
     const { result } = renderHook(() => useData(), { wrapper: makeWrapper(storage) })
@@ -303,6 +337,7 @@ describe('notes and projects', () => {
     const snapshot = createSnapshot(
       {
         tasks: [],
+        focusSessions: [],
         notes: [
           {
             id: 'imported-note',
@@ -324,6 +359,7 @@ describe('notes and projects', () => {
         tasks: snapshot.tasks,
         notes: snapshot.notes,
         projects: snapshot.projects,
+        focusSessions: snapshot.focusSessions,
       })
     })
     expect(result.current.notes).toEqual(snapshot.notes)

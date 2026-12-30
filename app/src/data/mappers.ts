@@ -1,5 +1,5 @@
 import { normaliseRepeatRule } from '../domain/tasks'
-import type { Note, Project, Task } from '../domain/types'
+import type { FocusSession, Note, Project, Task } from '../domain/types'
 
 export interface TaskRow {
   id: string
@@ -131,6 +131,42 @@ export function noteToUpdateRow(note: Note) {
     tag: note.tag,
     pinned: note.pinned,
     updated_at: note.updatedAt,
+  }
+}
+
+export interface FocusSessionRow {
+  id: string
+  user_id: string
+  task_id: string | null
+  started_at: string
+  ended_at: string | null
+  duration_seconds: number | null
+  created_at: string
+  updated_at: string
+}
+
+export function focusSessionFromRow(row: FocusSessionRow): FocusSession {
+  return {
+    id: row.id,
+    taskId: row.task_id,
+    startedAt: row.started_at,
+    endedAt: row.ended_at ?? row.started_at,
+    durationSeconds: row.duration_seconds ?? 0,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }
+}
+
+export function focusSessionToInsertRow(session: FocusSession, userId: string) {
+  return {
+    id: session.id,
+    user_id: userId,
+    task_id: session.taskId,
+    started_at: session.startedAt,
+    ended_at: session.endedAt,
+    duration_seconds: session.durationSeconds,
+    created_at: session.createdAt,
+    updated_at: session.updatedAt,
   }
 }
 

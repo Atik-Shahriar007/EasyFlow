@@ -6,13 +6,13 @@ import {
   nextTaskDueDate,
 } from '../domain/tasks'
 import { toLocalISODate } from '../domain/date'
-import type { BackupLists, Note, Project, Task } from '../domain/types'
+import type { BackupLists, FocusSession, Note, Project, RepeatRule, Task } from '../domain/types'
 import type { NoteDraft, ProjectDraft, TaskDraft } from '../domain/validation'
 import { createId } from '../lib/ids'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
 import { useToast } from '../ui/toast-context'
-import { DataContext, type DataContextValue } from './data-context'
+import { DataContext, type DataContextValue, type FocusSessionDraft } from './data-context'
 import { emptyData, loadLocalData } from './localStore'
 import type { WorkspaceBackend } from './remoteBackend'
 
@@ -32,18 +32,23 @@ function migrationFlagKey(userId: string): string {
 }
 
 function localSignature(data: BackupLists): string {
-  const latest = [...data.tasks, ...data.notes, ...data.projects]
+  const latest = [...data.tasks, ...data.notes, ...data.projects, ...data.focusSessions]
     .map((item) => {
       if ('updatedAt' in item) return item.updatedAt
       return ''
     })
     .sort()
     .at(-1)
-  return `${data.tasks.length}:${data.notes.length}:${data.projects.length}:${latest ?? ''}`
+  return `${data.tasks.length}:${data.notes.length}:${data.projects.length}:${data.focusSessions.length}:${latest ?? ''}`
 }
 
 function hasData(data: BackupLists): boolean {
-  return data.tasks.length > 0 || data.notes.length > 0 || data.projects.length > 0
+  return (
+    data.tasks.length > 0 ||
+    data.notes.length > 0 ||
+    data.projects.length > 0 ||
+    data.focusSessions.length > 0
+  )
 }
 
 function countLabel(count: number, singular: string, plural: string): string {
@@ -199,8 +204,15 @@ export function CloudDataProvider({
 
   function deleteTask(id: string): void {
     if (!currentData().tasks.some((task) => task.id === id)) return
+    const timestamp = now()
     mutate(
-      (data) => ({ ...data, tasks: data.tasks.filter((task) => task.id !== id) }),
+      (data) => ({
+        ...data,
+        tasks: data.tasks.filter((task) => task.id !== id),
+        focusSessions: data.focusSessions.map((session) =>
+          session.taskId === id ? { ...session, taskId: null, updatedAt: timestamp } : session,
+        ),
+      }),
       () => backend.deleteTask(id),
       'Could not delete task.',
     )
@@ -279,6 +291,29 @@ export function CloudDataProvider({
       () => backend.updateTask(updated),
       'Could not skip task.',
     )
+  }
+
+  function setTaskRepeatRule(id: string, repeatRule: RepeatRule): void {
+    patchTask(id, { repeatRule })
+  }
+
+  function addFocusSession(draft: FocusSessionDraft): FocusSession {
+    const timestamp = now()
+    const session: FocusSession = {
+      id: createId(),
+      taskId: draft.taskId,
+      startedAt: draft.startedAt,
+      endedAt: draft.endedAt,
+      durationSeconds: draft.durationSeconds,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    }
+    mutate(
+      (current) => ({ ...current, focusSessions: [...current.focusSessions, session] }),
+      () => backend.insertFocusSession(userId, session),
+      'Could not save focus session.',
+    )
+    return session
   }
 
   function createNote(draft: NoteDraft): Note {
@@ -432,6 +467,7 @@ export function CloudDataProvider({
         tasks: [...lists.tasks],
         notes: [...lists.notes],
         projects: [...lists.projects],
+        focusSessions: [...lists.focusSessions],
       }),
       () => backend.replaceWorkspace(lists),
       'Could not replace workspace.',
@@ -500,6 +536,7 @@ export function CloudDataProvider({
     tasks: data.tasks,
     notes: data.notes,
     projects: data.projects,
+    focusSessions: data.focusSessions,
     storageStatus: errorMessage ? 'error' : 'ok',
     storageError: errorMessage,
     warning: null,
@@ -513,6 +550,8 @@ export function CloudDataProvider({
     setTaskUrgencyOverride,
     setTaskPlannedFor,
     skipTaskOccurrence,
+    setTaskRepeatRule,
+    addFocusSession,
     createNote,
     updateNote,
     deleteNote,

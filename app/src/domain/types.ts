@@ -45,14 +45,25 @@ export interface Project {
   updatedAt: string
 }
 
+export interface FocusSession {
+  id: string
+  taskId: string | null
+  startedAt: string
+  endedAt: string
+  durationSeconds: number
+  createdAt: string
+  updatedAt: string
+}
+
 export interface BackupLists {
   tasks: Task[]
   notes: Note[]
   projects: Project[]
+  focusSessions: FocusSession[]
 }
 
-export interface BackupSnapshotV2 extends BackupLists {
+export interface BackupSnapshot extends BackupLists {
   format: 'easyflow-backup'
-  version: 2
+  version: 3
   exportedAt: string
 }

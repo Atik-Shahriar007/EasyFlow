@@ -4,7 +4,7 @@ import {
   createSnapshot,
   parseBackup,
 } from './backup'
-import type { Note, Project, Task } from './types'
+import type { FocusSession, Note, Project, Task } from './types'
 
 const NOW = '2026-12-23T12:00:00.000Z'
 
@@ -54,21 +54,48 @@ function makeProject(overrides: Partial<Project> = {}): Project {
   }
 }
 
+function makeFocusSession(overrides: Partial<FocusSession> = {}): FocusSession {
+  return {
+    id: 'session-1',
+    taskId: 'task-1',
+    startedAt: '2026-12-23T09:00:00.000Z',
+    endedAt: '2026-12-23T09:25:00.000Z',
+    durationSeconds: 1500,
+    createdAt: NOW,
+    updatedAt: NOW,
+    ...overrides,
+  }
+}
+
 function makeLists() {
   return {
     tasks: [makeTask()],
     notes: [makeNote()],
     projects: [makeProject()],
+    focusSessions: [makeFocusSession()],
   }
 }
 
-describe('backup v2', () => {
-  it('round-trips a versioned snapshot', () => {
+describe('backup v3', () => {
+  it('round-trips a versioned snapshot including focus sessions', () => {
     const lists = makeLists()
     const snapshot = createSnapshot(lists, NOW)
     expect(snapshot.format).toBe('easyflow-backup')
-    expect(snapshot.version).toBe(2)
+    expect(snapshot.version).toBe(3)
     expect(parseBackup(JSON.stringify(snapshot))).toEqual(lists)
+  })
+
+  it('migrates version 2 backups by adding an empty focus session list', () => {
+    const lists = makeLists()
+    const legacyV2 = {
+      format: 'easyflow-backup',
+      version: 2,
+      exportedAt: NOW,
+      tasks: lists.tasks,
+      notes: lists.notes,
+      projects: lists.projects,
+    }
+    expect(parseBackup(legacyV2)).toEqual({ ...lists, focusSessions: [] })
   })
 
   it('rejects invalid JSON and non-object payloads', () => {
@@ -113,6 +140,18 @@ describe('backup v2', () => {
       NOW,
     )
     expect(() => parseBackup(orphanRecurrence)).toThrow(/missing source task/)
+
+    const orphanSession = createSnapshot(
+      { ...makeLists(), focusSessions: [makeFocusSession({ taskId: 'missing-task' })] },
+      NOW,
+    )
+    expect(() => parseBackup(orphanSession)).toThrow(/missing task/)
+
+    const duplicateSession = createSnapshot(
+      { ...makeLists(), focusSessions: [makeFocusSession(), makeFocusSession()] },
+      NOW,
+    )
+    expect(() => parseBackup(duplicateSession)).toThrow(/duplicate focus session ids/)
   })
 })
 

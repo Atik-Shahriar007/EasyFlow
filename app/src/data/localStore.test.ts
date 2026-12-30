@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Note, Task } from '../domain/types'
+import type { FocusSession, Note, Task } from '../domain/types'
 import {
   CORRUPT_KEY_PREFIX,
   DATA_KEY,
@@ -59,25 +59,60 @@ function makeNote(): Note {
   }
 }
 
+function makeSession(taskId: string | null = null): FocusSession {
+  return {
+    id: 'session-1',
+    taskId,
+    startedAt: '2026-12-23T09:00:00.000Z',
+    endedAt: '2026-12-23T09:25:00.000Z',
+    durationSeconds: 1500,
+    createdAt: STAMP,
+    updatedAt: STAMP,
+  }
+}
+
+const emptyLists = { tasks: [], notes: [], projects: [], focusSessions: [] }
+
 describe('local data store', () => {
   it('returns empty data when nothing is stored', () => {
     const storage = createMemoryStorage()
     expect(loadLocalData(storage)).toEqual({
-      data: { tasks: [], notes: [], projects: [] },
+      data: emptyLists,
       status: 'empty',
       warning: null,
     })
   })
 
-  it('round-trips a valid envelope', () => {
+  it('round-trips a valid envelope including focus sessions', () => {
     const storage = createMemoryStorage()
     const data = {
       tasks: [makeTask()],
       notes: [makeNote()],
       projects: [],
+      focusSessions: [makeSession('task-1')],
     }
     expect(saveLocalData(data, storage)).toEqual({ ok: true, error: null })
+    expect(JSON.parse(storage.values.get(DATA_KEY)!).version).toBe(LOCAL_SCHEMA_VERSION)
     expect(loadLocalData(storage)).toEqual({ data, status: 'ok', warning: null })
+  })
+
+  it('migrates a version 1 local envelope by adding focus sessions', () => {
+    const storage = createMemoryStorage({
+      [DATA_KEY]: JSON.stringify({
+        version: 1,
+        tasks: [makeTask()],
+        notes: [makeNote()],
+        projects: [],
+      }),
+    })
+    const result = loadLocalData(storage)
+    expect(result.status).toBe('migrated')
+    expect(result.data.tasks).toHaveLength(1)
+    expect(result.data.notes).toHaveLength(1)
+    expect(result.data.focusSessions).toEqual([])
+
+    expect(saveLocalData(result.data, storage)).toEqual({ ok: true, error: null })
+    expect(JSON.parse(storage.values.get(DATA_KEY)!).version).toBe(2)
   })
 
   it('recovers from corrupt JSON, starts empty, and keeps a recovery copy', () => {
@@ -86,7 +121,7 @@ describe('local data store', () => {
 
     expect(result.status).toBe('recovered')
     expect(result.warning).toMatch(/could not be read/i)
-    expect(result.data).toEqual({ tasks: [], notes: [], projects: [] })
+    expect(result.data).toEqual(emptyLists)
 
     const corruptKeys = [...storage.values.keys()].filter((key) =>
       key.startsWith(CORRUPT_KEY_PREFIX),
@@ -105,13 +140,31 @@ describe('local data store', () => {
         tasks: [makeTask({ projectId: 'missing' })],
         notes: [],
         projects: [],
+        focusSessions: [],
       }),
     })
     expect(loadLocalData(dangling).status).toBe('recovered')
+
+    const danglingSession = createMemoryStorage({
+      [DATA_KEY]: JSON.stringify({
+        version: LOCAL_SCHEMA_VERSION,
+        tasks: [],
+        notes: [],
+        projects: [],
+        focusSessions: [makeSession('missing-task')],
+      }),
+    })
+    expect(loadLocalData(danglingSession).status).toBe('recovered')
   })
 
   it('does not overwrite data written by a newer schema version', () => {
-    const raw = JSON.stringify({ version: LOCAL_SCHEMA_VERSION + 1, tasks: [], notes: [], projects: [] })
+    const raw = JSON.stringify({
+      version: LOCAL_SCHEMA_VERSION + 1,
+      tasks: [],
+      notes: [],
+      projects: [],
+      focusSessions: [],
+    })
     const storage = createMemoryStorage({ [DATA_KEY]: raw })
     const result = loadLocalData(storage)
     expect(result.status).toBe('recovered')
@@ -130,7 +183,7 @@ describe('local data store', () => {
     }
     expect(loadLocalData(throwing).status).toBe('unavailable')
     expect(loadLocalData(null).status).toBe('unavailable')
-    expect(saveLocalData({ tasks: [], notes: [], projects: [] }, throwing)).toEqual({
+    expect(saveLocalData(emptyLists, throwing)).toEqual({
       ok: false,
       error: 'blocked',
     })
@@ -144,7 +197,7 @@ describe('local data store', () => {
       },
       removeItem: () => {},
     }
-    expect(saveLocalData({ tasks: [], notes: [], projects: [] }, quota)).toEqual({
+    expect(saveLocalData(emptyLists, quota)).toEqual({
       ok: false,
       error: 'QuotaExceededError',
     })

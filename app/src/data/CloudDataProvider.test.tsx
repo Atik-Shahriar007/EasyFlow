@@ -8,7 +8,7 @@ import {
   hasSpawnedSuccessor,
   nextTaskDueDate,
 } from '../domain/tasks'
-import type { BackupLists, Note, Project, Task } from '../domain/types'
+import type { BackupLists, FocusSession, Note, Project, Task } from '../domain/types'
 import type { NoteDraft, ProjectDraft, TaskDraft } from '../domain/validation'
 import { ToastProvider } from '../ui/Toast'
 import { CloudDataProvider } from './CloudDataProvider'
@@ -18,7 +18,7 @@ import { BackendError, type WorkspaceBackend } from './remoteBackend'
 const SERVER_NOW = '2026-12-23T12:00:00.000Z'
 
 function empty(): BackupLists {
-  return { tasks: [], notes: [], projects: [] }
+  return { tasks: [], notes: [], projects: [], focusSessions: [] }
 }
 
 function clone<T>(value: T): T {
@@ -66,6 +66,9 @@ class FakeBackend implements WorkspaceBackend {
     this.calls.push('deleteTask')
     this.maybeFail('deleteTask')
     this.state.tasks = this.state.tasks.filter((item) => item.id !== taskId)
+    this.state.focusSessions = this.state.focusSessions.map((session) =>
+      session.taskId === taskId ? { ...session, taskId: null } : session,
+    )
   }
 
   async completeTask(taskId: string, successorId: string | null, today: string): Promise<void> {
@@ -126,6 +129,12 @@ class FakeBackend implements WorkspaceBackend {
     this.state.tasks = this.state.tasks.map((task) =>
       task.projectId === projectId ? { ...task, projectId: null } : task,
     )
+  }
+
+  async insertFocusSession(_userId: string, session: FocusSession): Promise<void> {
+    this.calls.push('insertFocusSession')
+    this.maybeFail('insertFocusSession')
+    this.state.focusSessions = [...this.state.focusSessions, session]
   }
 
   async replaceWorkspace(lists: BackupLists): Promise<void> {
@@ -221,6 +230,7 @@ describe('CloudDataProvider', () => {
       tasks: [makeTask({ title: 'Remote task' })],
       notes: [],
       projects: [],
+      focusSessions: [],
     })
     const { result } = renderHook(() => useData(), { wrapper: makeWrapper(backend) })
 
@@ -239,6 +249,7 @@ describe('CloudDataProvider', () => {
       ],
       notes: [],
       projects: [],
+      focusSessions: [],
     })
     const { result } = renderHook(() => useData(), { wrapper: makeWrapper(backend) })
     await waitFor(() => expect(result.current.tasks).toHaveLength(2))
@@ -404,11 +415,48 @@ describe('CloudDataProvider', () => {
     )
   })
 
+  it('logs focus sessions and stops recurring tasks', async () => {
+    const backend = new FakeBackend({
+      tasks: [makeTask({ id: 'task-r', title: 'Recurring', repeatRule: 'weekly' })],
+      notes: [],
+      projects: [],
+      focusSessions: [],
+    })
+    const { result } = renderHook(() => useData(), { wrapper: makeWrapper(backend) })
+    await waitFor(() => expect(result.current.tasks).toHaveLength(1))
+
+    act(() => {
+      result.current.addFocusSession({
+        taskId: 'task-r',
+        startedAt: '2026-12-23T09:00:00.000Z',
+        endedAt: '2026-12-23T09:25:00.000Z',
+        durationSeconds: 1500,
+      })
+    })
+    expect(result.current.focusSessions).toHaveLength(1)
+    expect(result.current.focusSessions[0]).toMatchObject({ taskId: 'task-r', durationSeconds: 1500 })
+    await waitFor(() => expect(backend.calls).toContain('insertFocusSession'))
+    await waitFor(() => expect(backend.state.focusSessions).toHaveLength(1))
+
+    act(() => {
+      result.current.setTaskRepeatRule('task-r', 'none')
+    })
+    expect(result.current.tasks[0]?.repeatRule).toBe('none')
+    await waitFor(() => expect(backend.state.tasks[0]?.repeatRule).toBe('none'))
+
+    act(() => {
+      result.current.deleteTask('task-r')
+    })
+    expect(result.current.focusSessions[0]?.taskId).toBeNull()
+    await waitFor(() => expect(backend.state.focusSessions[0]?.taskId).toBeNull())
+  })
+
   it('offers to upload local workspace data after signing in to an empty account', async () => {
     const local: BackupLists = {
       tasks: [makeTask({ id: 'local-task', title: 'Local task' })],
       notes: [],
       projects: [],
+      focusSessions: [],
     }
     const backend = new FakeBackend()
     const client = new QueryClient({
@@ -460,11 +508,13 @@ describe('CloudDataProvider', () => {
       tasks: [makeTask({ id: 'local-task', title: 'Local task' })],
       notes: [],
       projects: [],
+      focusSessions: [],
     }
     const backend = new FakeBackend({
       tasks: [makeTask({ id: 'cloud-task', title: 'Cloud task' })],
       notes: [],
       projects: [],
+      focusSessions: [],
     })
     const user = userEvent.setup()
     render(

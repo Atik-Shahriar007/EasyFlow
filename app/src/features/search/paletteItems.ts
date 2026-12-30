@@ -59,7 +59,7 @@ const ACTIONS: ActionDefinition[] = [
 ]
 
 export function buildPaletteGroups(
-  data: BackupLists,
+  data: Pick<BackupLists, 'tasks' | 'notes' | 'projects'>,
   query: string,
   today: string,
 ): PaletteGroup[] {

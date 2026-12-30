@@ -54,6 +54,7 @@ const data: BackupLists = {
   tasks: [makeTask()],
   notes: [makeNote()],
   projects: [makeProject()],
+  focusSessions: [],
 }
 
 const TODAY = '2026-12-23'

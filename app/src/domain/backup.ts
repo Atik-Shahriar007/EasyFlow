@@ -5,7 +5,7 @@ import { isProjectColor } from './projects'
 import { normaliseRepeatRule } from './tasks'
 import type {
   BackupLists,
-  BackupSnapshotV2,
+  BackupSnapshot,
   Note,
   NoteTag,
   Project,
@@ -14,7 +14,7 @@ import type {
 } from './types'
 
 export const BACKUP_FORMAT = 'easyflow-backup'
-export const BACKUP_VERSION = 2
+export const BACKUP_VERSION = 3
 
 const isoDateSchema = z
   .string()
@@ -61,6 +61,16 @@ export const projectSchema = z.object({
   updatedAt: timestampSchema,
 })
 
+export const focusSessionSchema = z.object({
+  id: z.string().min(1),
+  taskId: z.string().min(1).nullable(),
+  startedAt: timestampSchema,
+  endedAt: timestampSchema,
+  durationSeconds: z.number().int().min(1).max(86400),
+  createdAt: timestampSchema,
+  updatedAt: timestampSchema,
+})
+
 export const backupSchemaV2 = z.object({
   format: z.literal(BACKUP_FORMAT),
   version: z.literal(2),
@@ -68,6 +78,16 @@ export const backupSchemaV2 = z.object({
   tasks: z.array(taskSchema),
   notes: z.array(noteSchema),
   projects: z.array(projectSchema),
+})
+
+export const backupSchemaV3 = z.object({
+  format: z.literal(BACKUP_FORMAT),
+  version: z.literal(3),
+  exportedAt: timestampSchema,
+  tasks: z.array(taskSchema),
+  notes: z.array(noteSchema),
+  projects: z.array(projectSchema),
+  focusSessions: z.array(focusSessionSchema),
 })
 
 const legacyTaskSchema = z.object({
@@ -110,9 +130,9 @@ export class BackupError extends Error {
 }
 
 export function createSnapshot(
-  { tasks, notes, projects }: BackupLists,
+  { tasks, notes, projects, focusSessions }: BackupLists,
   exportedAt: string = new Date().toISOString(),
-): BackupSnapshotV2 {
+): BackupSnapshot {
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
@@ -120,6 +140,7 @@ export function createSnapshot(
     tasks,
     notes,
     projects,
+    focusSessions,
   }
 }
 
@@ -153,13 +174,20 @@ export function assertValidLists(lists: BackupLists): void {
   assertUnique(lists.tasks.map((task) => task.id), 'task')
   assertUnique(lists.notes.map((note) => note.id), 'note')
   assertUnique(lists.projects.map((project) => project.id), 'project')
+  assertUnique(lists.focusSessions.map((session) => session.id), 'focus session')
   const projectIds = new Set(lists.projects.map((project) => project.id))
+  const taskIds = new Set(lists.tasks.map((task) => task.id))
   for (const task of lists.tasks) {
     if (task.projectId !== null && !projectIds.has(task.projectId)) {
       throw new BackupError('The backup contains a task linked to a missing project.')
     }
-    if (task.repeatsFrom !== null && !lists.tasks.some((candidate) => candidate.id === task.repeatsFrom)) {
+    if (task.repeatsFrom !== null && !taskIds.has(task.repeatsFrom)) {
       throw new BackupError('The backup contains a recurring task linked to a missing source task.')
+    }
+  }
+  for (const session of lists.focusSessions) {
+    if (session.taskId !== null && !taskIds.has(session.taskId)) {
+      throw new BackupError('The backup contains a focus session linked to a missing task.')
     }
   }
 }
@@ -267,7 +295,7 @@ function migrateLegacyBackup(
     }
   })
 
-  return { tasks, notes, projects }
+  return { tasks, notes, projects, focusSessions: [] }
 }
 
 /**
@@ -302,12 +330,29 @@ export function parseBackup(
     if (!parsed.success) {
       throw new BackupError(firstIssueMessage(parsed.error))
     }
-    assertValidLists(parsed.data)
-    return {
+    const migrated: BackupLists = {
       tasks: parsed.data.tasks,
       notes: parsed.data.notes,
       projects: parsed.data.projects,
+      focusSessions: [],
     }
+    assertValidLists(migrated)
+    return migrated
+  }
+
+  if (candidate.version === 3) {
+    const parsed = backupSchemaV3.safeParse(value)
+    if (!parsed.success) {
+      throw new BackupError(firstIssueMessage(parsed.error))
+    }
+    const lists: BackupLists = {
+      tasks: parsed.data.tasks,
+      notes: parsed.data.notes,
+      projects: parsed.data.projects,
+      focusSessions: parsed.data.focusSessions,
+    }
+    assertValidLists(lists)
+    return lists
   }
 
   throw new BackupError('This file is not a supported EasyFlow backup version.')

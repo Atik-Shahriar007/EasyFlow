@@ -1,10 +1,16 @@
 import { z } from 'zod'
-import { assertValidLists, noteSchema, projectSchema, taskSchema } from '../domain/backup'
+import {
+  assertValidLists,
+  focusSessionSchema,
+  noteSchema,
+  projectSchema,
+  taskSchema,
+} from '../domain/backup'
 import type { BackupLists } from '../domain/types'
 
 export const DATA_KEY = 'easyflow:data'
 export const CORRUPT_KEY_PREFIX = 'easyflow:corrupt:'
-export const LOCAL_SCHEMA_VERSION = 1
+export const LOCAL_SCHEMA_VERSION = 2
 
 export interface StorageLike {
   getItem(key: string): string | null
@@ -13,14 +19,15 @@ export interface StorageLike {
 }
 
 export function emptyData(): BackupLists {
-  return { tasks: [], notes: [], projects: [] }
+  return { tasks: [], notes: [], projects: [], focusSessions: [] }
 }
 
 const localEnvelopeSchema = z.object({
-  version: z.number().int(),
+  version: z.literal(LOCAL_SCHEMA_VERSION),
   tasks: z.array(taskSchema),
   notes: z.array(noteSchema),
   projects: z.array(projectSchema),
+  focusSessions: z.array(focusSessionSchema),
 })
 
 export type LoadStatus = 'ok' | 'empty' | 'migrated' | 'recovered' | 'unavailable'
@@ -40,7 +47,10 @@ export interface SaveResult {
  * Future local-schema migrations are registered here, keyed by the version they
  * upgrade from. Version 1 is the first production local schema.
  */
-const migrations: Record<number, (value: Record<string, unknown>) => Record<string, unknown>> = {}
+const migrations: Record<number, (value: Record<string, unknown>) => Record<string, unknown>> = {
+  // Version 1 stored tasks, notes, and projects; version 2 adds focus sessions.
+  1: (value) => ({ ...value, version: 2, focusSessions: [] }),
+}
 
 function getBrowserStorage(): StorageLike | null {
   try {
@@ -108,6 +118,7 @@ function parseStoredData(raw: string): { data: BackupLists; migrated: boolean } 
     tasks: parsed.data.tasks,
     notes: parsed.data.notes,
     projects: parsed.data.projects,
+    focusSessions: parsed.data.focusSessions,
   }
   assertValidLists(data)
   return { data, migrated: originalVersion !== LOCAL_SCHEMA_VERSION }
@@ -157,6 +168,7 @@ export function saveLocalData(
       tasks: data.tasks,
       notes: data.notes,
       projects: data.projects,
+      focusSessions: data.focusSessions,
     }
     storage.setItem(DATA_KEY, JSON.stringify(envelope))
     return { ok: true, error: null }

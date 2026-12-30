@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { BackupLists, Note, Project, Task } from '../domain/types'
+import type { BackupLists, FocusSession, Note, Project, Task } from '../domain/types'
 import {
+  focusSessionFromRow,
+  focusSessionToInsertRow,
   noteFromRow,
   noteToInsertRow,
   noteToUpdateRow,
@@ -10,6 +12,7 @@ import {
   taskFromRow,
   taskToInsertRow,
   taskToUpdateRow,
+  type FocusSessionRow,
   type NoteRow,
   type ProjectRow,
   type TaskRow,
@@ -34,6 +37,7 @@ export interface WorkspaceBackend {
   insertProject(userId: string, project: Project): Promise<void>
   updateProject(project: Project): Promise<void>
   deleteProject(projectId: string): Promise<void>
+  insertFocusSession(userId: string, session: FocusSession): Promise<void>
   replaceWorkspace(lists: BackupLists): Promise<void>
 }
 
@@ -44,18 +48,21 @@ function fail(action: string, error: { message?: string } | null): never {
 export function createSupabaseBackend(client: SupabaseClient): WorkspaceBackend {
   return {
     async fetchWorkspace(userId) {
-      const [tasksResult, notesResult, projectsResult] = await Promise.all([
+      const [tasksResult, notesResult, projectsResult, sessionsResult] = await Promise.all([
         client.from('tasks').select('*').eq('user_id', userId).order('created_at', { ascending: true }),
         client.from('notes').select('*').eq('user_id', userId).order('created_at', { ascending: true }),
         client.from('projects').select('*').eq('user_id', userId).order('created_at', { ascending: true }),
+        client.from('focus_sessions').select('*').eq('user_id', userId).order('started_at', { ascending: true }),
       ])
       if (tasksResult.error) fail('Could not load tasks', tasksResult.error)
       if (notesResult.error) fail('Could not load notes', notesResult.error)
       if (projectsResult.error) fail('Could not load projects', projectsResult.error)
+      if (sessionsResult.error) fail('Could not load focus sessions', sessionsResult.error)
       return {
         tasks: ((tasksResult.data ?? []) as TaskRow[]).map(taskFromRow),
         notes: ((notesResult.data ?? []) as NoteRow[]).map(noteFromRow),
         projects: ((projectsResult.data ?? []) as ProjectRow[]).map(projectFromRow),
+        focusSessions: ((sessionsResult.data ?? []) as FocusSessionRow[]).map(focusSessionFromRow),
       }
     },
 
@@ -116,6 +123,13 @@ export function createSupabaseBackend(client: SupabaseClient): WorkspaceBackend 
     async deleteProject(projectId) {
       const { error } = await client.from('projects').delete().eq('id', projectId)
       if (error) fail('Could not delete project', error)
+    },
+
+    async insertFocusSession(userId, session) {
+      const { error } = await client
+        .from('focus_sessions')
+        .insert(focusSessionToInsertRow(session, userId))
+      if (error) fail('Could not save focus session', error)
     },
 
     async replaceWorkspace(lists) {

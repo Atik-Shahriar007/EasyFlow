@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { buildRecurringSuccessor, hasSpawnedSuccessor, nextTaskDueDate } from '../domain/tasks'
-import type { BackupLists, Note, Project, Task } from '../domain/types'
+import type { BackupLists, FocusSession, Note, Project, RepeatRule, Task } from '../domain/types'
 import type { NoteDraft, ProjectDraft, TaskDraft } from '../domain/validation'
 import { createId } from '../lib/ids'
-import { DataContext, type DataContextValue, type StorageStatus } from './data-context'
+import {
+  DataContext,
+  type DataContextValue,
+  type FocusSessionDraft,
+  type StorageStatus,
+} from './data-context'
 import { loadLocalData, saveLocalData, type StorageLike } from './localStore'
 
 interface DataProviderProps {
@@ -104,9 +109,15 @@ export function LocalDataProvider({
   }
 
   function deleteTask(id: string): void {
+    const timestamp = now()
     setData((current) => ({
       ...current,
       tasks: current.tasks.filter((task) => task.id !== id),
+      focusSessions: current.focusSessions.map((session) =>
+        session.taskId === id
+          ? { ...session, taskId: null, updatedAt: timestamp }
+          : session,
+      ),
     }))
   }
 
@@ -173,6 +184,28 @@ export function LocalDataProvider({
         }
       }),
     }))
+  }
+
+  function setTaskRepeatRule(id: string, repeatRule: RepeatRule): void {
+    patchTask(id, { repeatRule })
+  }
+
+  function addFocusSession(draft: FocusSessionDraft): FocusSession {
+    const timestamp = now()
+    const session: FocusSession = {
+      id: createId(),
+      taskId: draft.taskId,
+      startedAt: draft.startedAt,
+      endedAt: draft.endedAt,
+      durationSeconds: draft.durationSeconds,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    }
+    setData((current) => ({
+      ...current,
+      focusSessions: [...current.focusSessions, session],
+    }))
+    return session
   }
 
   function createNote(draft: NoteDraft): Note {
@@ -299,6 +332,7 @@ export function LocalDataProvider({
       tasks: [...lists.tasks],
       notes: [...lists.notes],
       projects: [...lists.projects],
+      focusSessions: [...lists.focusSessions],
     })
   }
 
@@ -308,6 +342,7 @@ export function LocalDataProvider({
     tasks: data.tasks,
     notes: data.notes,
     projects: data.projects,
+    focusSessions: data.focusSessions,
     storageStatus,
     storageError,
     warning,
@@ -321,6 +356,8 @@ export function LocalDataProvider({
     setTaskUrgencyOverride,
     setTaskPlannedFor,
     skipTaskOccurrence,
+    setTaskRepeatRule,
+    addFocusSession,
     createNote,
     updateNote,
     deleteNote,

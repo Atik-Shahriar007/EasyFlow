@@ -103,6 +103,7 @@ try {
   const projectAId = randomUUID()
   const taskAId = randomUUID()
   const noteAId = randomUUID()
+  const sessionAId = randomUUID()
   let result = await clientA.from('projects').insert({
     id: projectAId,
     user_id: userA.id,
@@ -138,9 +139,20 @@ try {
     updated_at: now,
   })
   if (result.error) throw result.error
+  result = await clientA.from('focus_sessions').insert({
+    id: sessionAId,
+    user_id: userA.id,
+    task_id: taskAId,
+    started_at: '2026-12-23T09:00:00.000Z',
+    ended_at: '2026-12-23T09:25:00.000Z',
+    duration_seconds: 1500,
+    created_at: now,
+    updated_at: now,
+  })
+  if (result.error) throw result.error
   step('user A can create own records')
 
-  for (const table of ['tasks', 'notes', 'projects']) {
+  for (const table of ['tasks', 'notes', 'projects', 'focus_sessions']) {
     const { data, error } = await clientB.from(table).select('id')
     if (error) throw error
     assert.equal(data?.length ?? 0, 0, `user B must not read user A ${table}`)
@@ -229,6 +241,7 @@ try {
   step('complete_task creates one successor and is idempotent')
 
   const replacementTaskId = randomUUID()
+  const replacementSessionId = randomUUID()
   const replacement = {
     tasks: [
       {
@@ -250,6 +263,17 @@ try {
     ],
     notes: [],
     projects: [],
+    focusSessions: [
+      {
+        id: replacementSessionId,
+        taskId: replacementTaskId,
+        startedAt: '2026-12-23T10:00:00.000Z',
+        endedAt: '2026-12-23T10:30:00.000Z',
+        durationSeconds: 1800,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ],
   }
   result = await clientB.rpc('replace_workspace', { p_payload: replacement })
   if (result.error) throw result.error
@@ -258,7 +282,16 @@ try {
   const { data: bTasks } = await clientB.from('tasks').select('id, title')
   assert.equal(bTasks.length, 1)
   assert.equal(bTasks[0].id, replacementTaskId)
-  step('replace_workspace is scoped to the authenticated user')
+  const { data: bSessions } = await clientB
+    .from('focus_sessions')
+    .select('id, task_id, duration_seconds')
+  assert.equal(bSessions.length, 1)
+  assert.equal(bSessions[0].id, replacementSessionId)
+  assert.equal(bSessions[0].task_id, replacementTaskId)
+  assert.equal(bSessions[0].duration_seconds, 1800)
+  const { data: aSessionsAfter } = await clientA.from('focus_sessions').select('id')
+  assert.deepEqual(aSessionsAfter.map((session) => session.id), [sessionAId])
+  step('replace_workspace is scoped to the authenticated user and includes focus sessions')
 
   const deleteResponse = await fetch(`${url}/functions/v1/delete-account`, {
     method: 'POST',
