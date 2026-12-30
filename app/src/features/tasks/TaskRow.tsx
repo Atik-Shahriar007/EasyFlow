@@ -1,5 +1,6 @@
 import { useData } from '../../data/data-context'
 import { addLocalDays, formatDueDate } from '../../domain/date'
+import { formatDuration, getFocusSecondsForTask } from '../../domain/stats'
 import { isTaskOpen, isTaskOverdue } from '../../domain/tasks'
 import type { Task } from '../../domain/types'
 import { Badge } from '../../ui/Badge'
@@ -19,6 +20,7 @@ export function TaskRow({ task, today, onEdit }: TaskRowProps) {
   const { notify } = useToast()
   const open = isTaskOpen(task)
   const overdue = isTaskOverdue(task, today)
+  const focusedSeconds = getFocusSecondsForTask(data.focusSessions, task.id)
   const project = task.projectId
     ? data.projects.find((candidate) => candidate.id === task.projectId)
     : undefined
@@ -78,6 +80,15 @@ export function TaskRow({ task, today, onEdit }: TaskRowProps) {
         onSelect: () => {
           data.skipTaskOccurrence(task.id)
           notify('Moved to the next occurrence.')
+        },
+      })
+      items.push({
+        id: 'stop-repeat',
+        label: 'Stop repeating',
+        icon: 'close',
+        onSelect: () => {
+          data.setTaskRepeatRule(task.id, 'none')
+          notify('Repeating stopped.')
         },
       })
     }
@@ -148,8 +159,14 @@ export function TaskRow({ task, today, onEdit }: TaskRowProps) {
               {task.repeatRule === 'weekly' ? 'Weekly' : 'Monthly'}
             </span>
           )}
-          {task.estimateMinutes != null && (
-            <span className={styles.chip}>{task.estimateMinutes} min estimate</span>
+          {(task.estimateMinutes != null || focusedSeconds > 0) && (
+            <span className={styles.chip}>
+              {task.estimateMinutes != null && focusedSeconds > 0
+                ? `${formatDuration(focusedSeconds)} of ${task.estimateMinutes} min focused`
+                : task.estimateMinutes != null
+                  ? `${task.estimateMinutes} min estimate`
+                  : `${formatDuration(focusedSeconds)} focused`}
+            </span>
           )}
         </div>
       </div>

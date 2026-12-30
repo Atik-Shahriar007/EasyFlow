@@ -27,7 +27,12 @@ export function SettingsPage() {
 
   function handleExport() {
     const snapshot = createSnapshot(
-      { tasks: data.tasks, notes: data.notes, projects: data.projects },
+      {
+        tasks: data.tasks,
+        notes: data.notes,
+        projects: data.projects,
+        focusSessions: data.focusSessions,
+      },
       new Date().toISOString(),
     )
     const blob = new Blob([JSON.stringify(snapshot, null, 2)], {
@@ -63,7 +68,7 @@ export function SettingsPage() {
   }
 
   const importSummary = pendingImport
-    ? `${countLabel(pendingImport.tasks.length, 'task', 'tasks')}, ${countLabel(pendingImport.notes.length, 'note', 'notes')}, and ${countLabel(pendingImport.projects.length, 'project', 'projects')}`
+    ? `${countLabel(pendingImport.tasks.length, 'task', 'tasks')}, ${countLabel(pendingImport.notes.length, 'note', 'notes')}, ${countLabel(pendingImport.projects.length, 'project', 'projects')}, and ${countLabel(pendingImport.focusSessions.length, 'focus session', 'focus sessions')}`
     : ''
 
   const replaceScope = cloud ? 'your EasyFlow account' : 'this browser'

@@ -2,6 +2,11 @@ import { useState } from 'react'
 import { useData } from '../data/data-context'
 import { formatDueDate, formatLongDate, formatShortDate, toLocalISODate } from '../domain/date'
 import { filterTasks, getUpcomingGroups, sortTasks } from '../domain/tasks'
+import {
+  formatDuration,
+  getTodayFocusSeconds,
+  getWeeklyStats,
+} from '../domain/stats'
 import type { Task } from '../domain/types'
 import { TaskFormDialog } from '../features/tasks/TaskFormDialog'
 import { TaskRow } from '../features/tasks/TaskRow'
@@ -28,6 +33,8 @@ export function TodayPage() {
   const progress =
     todayTasks.length === 0 ? 0 : Math.round((completedToday / todayTasks.length) * 100)
   const upcomingGroups = getUpcomingGroups(data.tasks, today)
+  const weeklyStats = getWeeklyStats(data.tasks, data.focusSessions, today)
+  const todayFocusSeconds = getTodayFocusSeconds(data.focusSessions, today)
 
   const dateLabel = formatLongDate(today)
 
@@ -44,6 +51,21 @@ export function TodayPage() {
         description={`${summary}. Keep the list short and the next step visible.`}
         actions={<Button onClick={() => setTaskDialog({})}>New task</Button>}
       />
+
+      <section className={styles.statsStrip} aria-label="Weekly summary">
+        <div className={styles.statCard}>
+          <span className={styles.statLabel}>Completed this week</span>
+          <strong className={styles.statValue}>{weeklyStats.completedTasks}</strong>
+        </div>
+        <div className={styles.statCard}>
+          <span className={styles.statLabel}>Focus this week</span>
+          <strong className={styles.statValue}>{formatDuration(weeklyStats.focusSeconds)}</strong>
+        </div>
+        <div className={styles.statCard}>
+          <span className={styles.statLabel}>Focus today</span>
+          <strong className={styles.statValue}>{formatDuration(todayFocusSeconds)}</strong>
+        </div>
+      </section>
 
       <section className={pageStyles.panel} aria-labelledby="today-plan-heading">
         <div className={pageStyles.panelHeader}>
