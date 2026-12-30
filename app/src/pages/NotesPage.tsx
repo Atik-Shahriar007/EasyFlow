@@ -99,9 +99,10 @@ export function NotesPage() {
   }, [noteParam, newParam, data.notes])
 
   function closeNoteDialog() {
-    handledDeepLinkRef.current = null
+    const key = newParam === '1' ? 'new' : noteParam ? `note:${noteParam}` : null
+    handledDeepLinkRef.current = key
     setNoteDialog(null)
-    if (noteParam || newParam) {
+    if (key) {
       setSearchParams(
         (current) => {
           const next = new URLSearchParams(current)

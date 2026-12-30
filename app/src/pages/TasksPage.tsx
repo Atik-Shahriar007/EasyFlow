@@ -85,9 +85,12 @@ export function TasksPage() {
   }, [taskParam, newParam, data.tasks])
 
   function closeTaskDialog() {
-    handledDeepLinkRef.current = null
+    const key = newParam === '1' ? 'new' : taskParam ? `task:${taskParam}` : null
+    // Keep the deep-link key suppressed until the URL params actually clear;
+    // data updates during save can re-run the sync effect while params are stale.
+    handledDeepLinkRef.current = key
     setTaskDialog(null)
-    if (taskParam || newParam) {
+    if (key) {
       setSearchParams(
         (current) => {
           const next = new URLSearchParams(current)
@@ -144,7 +147,6 @@ export function TasksPage() {
               type="button"
               className={`${styles.filterButton}${filter === item.id ? ` ${styles.selected}` : ''}`}
               aria-pressed={filter === item.id}
-              aria-label={`${item.label} (${counts[item.id]})`}
               onClick={() => setFilter(item.id)}
             >
               {item.label}

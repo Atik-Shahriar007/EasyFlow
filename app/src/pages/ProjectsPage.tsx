@@ -124,7 +124,8 @@ export function ProjectsPage() {
   }, [newParam])
 
   function closeProjectDialog() {
-    handledNewRef.current = false
+    // Keep the deep link suppressed until the URL param actually clears.
+    handledNewRef.current = true
     setProjectDialog(null)
     if (newParam) {
       setSearchParams(

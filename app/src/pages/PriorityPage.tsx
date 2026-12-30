@@ -129,7 +129,7 @@ export function PriorityPage() {
                             <button
                               type="button"
                               className={styles.autoButton}
-                              aria-label={`Use automatic urgency: ${task.title}`}
+                              aria-label={`Auto: use automatic urgency for ${task.title}`}
                               onClick={() => data.setTaskUrgencyOverride(task.id, null)}
                             >
                               Auto

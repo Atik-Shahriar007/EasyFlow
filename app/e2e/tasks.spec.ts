@@ -65,15 +65,15 @@ test('filters, searches, completes, and keeps counts consistent', async ({ page 
   await createTask(page, { title: 'Alpha report', dueDate: localDate(0) })
   await createTask(page, { title: 'Beta planning', plannedFor: localDate(1) })
 
-  await page.getByRole('button', { name: 'Today (1)' }).click()
+  await page.getByRole('button', { name: /^Today\b/ }).click()
   await expect(taskRow(page, 'Alpha report')).toBeVisible()
   await expect(taskRow(page, 'Beta planning')).toHaveCount(0)
 
-  await page.getByRole('button', { name: 'Upcoming (1)' }).click()
+  await page.getByRole('button', { name: /^Upcoming\b/ }).click()
   await expect(taskRow(page, 'Beta planning')).toBeVisible()
   await expect(taskRow(page, 'Alpha report')).toHaveCount(0)
 
-  await page.getByRole('button', { name: 'All tasks (2)' }).click()
+  await page.getByRole('button', { name: /^All tasks\b/ }).click()
   await page.getByLabel('Search tasks').fill('alpha')
   await expect(page.getByText('Showing 1 of 2 tasks')).toBeVisible()
   await expect(taskRow(page, 'Alpha report')).toBeVisible()
@@ -86,7 +86,7 @@ test('filters, searches, completes, and keeps counts consistent', async ({ page 
   await expect(page.getByLabel('Search tasks')).toHaveValue('')
 
   await taskRow(page, 'Alpha report').getByRole('checkbox', { name: 'Complete task: Alpha report' }).check()
-  await page.getByRole('button', { name: 'Completed (1)' }).click()
+  await page.getByRole('button', { name: /^Completed\b/ }).click()
   await expect(taskRow(page, 'Alpha report')).toBeVisible()
   await expect(taskRow(page, 'Alpha report').getByRole('checkbox')).toBeChecked()
 })

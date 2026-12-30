@@ -25,7 +25,7 @@ test('places tasks into derived quadrants and adjusts manual overrides', async (
   // Manual urgency override moves the task and can be reset to automatic.
   await page.getByRole('button', { name: 'Mark urgent: Schedule item' }).click()
   await expect(doFirst.getByRole('button', { name: 'Edit task: Schedule item' })).toBeVisible()
-  await page.getByRole('button', { name: 'Use automatic urgency: Schedule item' }).click()
+  await page.getByRole('button', { name: 'Auto: use automatic urgency for Schedule item' }).click()
   await expect(schedule.getByRole('button', { name: 'Edit task: Schedule item' })).toBeVisible()
 
   // Changing importance moves the task to another quadrant.
@@ -53,6 +53,6 @@ test('urgent overrides persist and show the reset control', async ({ page }) => 
     page.getByRole('region', { name: 'Do first' }).getByRole('button', { name: 'Edit task: Override me' }),
   ).toBeVisible()
   await expect(
-    page.getByRole('button', { name: 'Use automatic urgency: Override me' }),
+    page.getByRole('button', { name: 'Auto: use automatic urgency for Override me' }),
   ).toBeVisible()
 })
