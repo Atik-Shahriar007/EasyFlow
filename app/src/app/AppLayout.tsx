@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/auth-context'
 import { useData } from '../data/data-context'
@@ -175,7 +175,15 @@ export function AppLayout() {
               )}
             </div>
           )}
-          <Outlet />
+          <Suspense
+            fallback={
+              <p className={styles.pageLoading} role="status">
+                Loading page...
+              </p>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </div>
       </main>
 

@@ -1,15 +1,17 @@
 import type { RouteObject } from 'react-router'
-import { FocusPage } from '../pages/FocusPage'
-import { NotFoundPage } from '../pages/NotFoundPage'
-import { NotesPage } from '../pages/NotesPage'
-import { PriorityPage } from '../pages/PriorityPage'
-import { ProjectDetailPage } from '../pages/ProjectDetailPage'
-import { ProjectsPage } from '../pages/ProjectsPage'
-import { SettingsPage } from '../pages/SettingsPage'
-import { SignInPage } from '../pages/SignInPage'
-import { TasksPage } from '../pages/TasksPage'
-import { TodayPage } from '../pages/TodayPage'
 import { AppLayout } from './AppLayout'
+import {
+  FocusPage,
+  NotFoundPage,
+  NotesPage,
+  PriorityPage,
+  ProjectDetailPage,
+  ProjectsPage,
+  SettingsPage,
+  SignInPage,
+  TasksPage,
+  TodayPage,
+} from './lazyPages'
 import { RouteError } from './RouteError'
 
 export const routes: RouteObject[] = [

@@ -41,13 +41,16 @@ const sections: [string, string][] = [
 ]
 
 describe('app routes and shell', () => {
-  it.each(sections)('renders %s with the %s heading', (path, heading) => {
+  it.each(sections)('renders %s with the %s heading', async (path, heading) => {
     renderAt(path)
-    expect(screen.getByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: heading }),
+    ).toBeInTheDocument()
   })
 
-  it('provides a skip link to the main landmark', () => {
+  it('provides a skip link to the main landmark', async () => {
     renderAt('/')
+    await screen.findByRole('heading', { level: 1, name: 'Today' })
     const skip = screen.getByRole('link', { name: 'Skip to main content' })
     expect(skip).toHaveAttribute('href', '#main-content')
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content')
@@ -56,11 +59,14 @@ describe('app routes and shell', () => {
   it('navigates between sections and marks the active link', async () => {
     const user = userEvent.setup()
     const router = renderAt('/')
+    await screen.findByRole('heading', { level: 1, name: 'Today' })
 
     expect(screen.getByRole('link', { name: 'Today' })).toHaveAttribute('aria-current', 'page')
     await user.click(screen.getByRole('link', { name: 'Tasks' }))
     expect(router.state.location.pathname).toBe('/tasks')
-    expect(screen.getByRole('heading', { level: 1, name: 'Tasks' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Tasks' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Tasks' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Today' })).not.toHaveAttribute('aria-current')
   })
@@ -68,17 +74,23 @@ describe('app routes and shell', () => {
   it('opens settings from the top bar and reports local save status', async () => {
     const user = userEvent.setup()
     renderAt('/')
+    await screen.findByRole('heading', { level: 1, name: 'Today' })
 
     expect(screen.getByText('Saved locally')).toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: 'Data and settings' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Settings' }),
+    ).toBeInTheDocument()
   })
 
   it('links to the sign-in page, which explains when cloud sync is unconfigured', async () => {
     const user = userEvent.setup()
     renderAt('/')
+    await screen.findByRole('heading', { level: 1, name: 'Today' })
     await user.click(screen.getByRole('link', { name: 'Sign in' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Sign in to EasyFlow' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Sign in to EasyFlow' }),
+    ).toBeInTheDocument()
     expect(screen.getByText('Cloud sync is not configured in this build.')).toBeInTheDocument()
   })
 
@@ -86,17 +98,25 @@ describe('app routes and shell', () => {
     const user = userEvent.setup()
     renderAt('/does-not-exist')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Page not found' }),
+    ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Back to Today' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Today' }),
+    ).toBeInTheDocument()
   })
 
   it('handles a missing project gracefully', async () => {
     const user = userEvent.setup()
     renderAt('/projects/does-not-exist')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Project not found' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Project not found' }),
+    ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Back to projects' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Projects' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Projects' }),
+    ).toBeInTheDocument()
   })
 })
