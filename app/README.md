@@ -31,8 +31,8 @@ Requires Node.js 24.
 | `npm run verify:rls` | Run live Supabase RLS/RPC/account-deletion checks with two temporary users (needs local env keys) |
 | `npm run verify:cloud` | Run live browser cloud-sync checks against Supabase with a temporary user (starts its own dev server) |
 
-Install the Playwright browser once before running e2e locally:
-`npx playwright install chromium`.
+Install the Playwright browsers once before running e2e locally:
+`npx playwright install chromium firefox`.
 
 ## Environment
 
@@ -40,34 +40,36 @@ Copy `.env.example` to `.env.local` when local environment values are needed (Ph
 Never commit `.env` files or secrets. Only `VITE_`-prefixed values are exposed to the
 browser bundle; every other credential belongs in server-side or host secrets.
 
-## Current status - Phase 5 complete, Phase 6 next
+## Current status - Phase 6 complete, Phase 7 next
 
-Cloud sync is live and verified at https://easy-flow-xi.vercel.app/, the keyboard-first
-workflow layer is complete, and the focus/estimates/statistics slice is implemented.
+The production app is a complete local and cloud workspace with a verified accessible
+light/dark experience and optimised frontend loading.
 
-- **Focus room:** task-bound timer (or general focus) with 25/5/15 presets, pause/resume,
-  save-and-end, timestamp-based countdown, today's sessions list, and honest page-local
-  timing. Sessions persist locally and to Supabase `focus_sessions`.
-- **Estimates and stats:** tasks track optional estimates; task rows show actual-vs-estimate
-  focus time; Today shows real completed-this-week, focus-this-week, and focus-today stats.
-- **Recurrence controls:** task menu supports skip-to-next-occurrence, stop repeating, and
-  plan/remove for today/tomorrow; server completion still uses the idempotent
-  `complete_task` RPC.
-- **Data portability:** local envelope version 2 migrates existing v1 workspaces; backup
-  format version 3 includes focus sessions and migrates v1/v2 backups; `replace_workspace`
-  in Supabase handles focus sessions transactionally (migration applied live).
-- **Search and commands:** command palette (`Ctrl/Cmd+K`, `/`, top-bar button) searches
-  tasks, notes, and projects with deep links; `N`, `?`, and `Esc` shortcuts; shortcut
-  reference in Settings.
-- **Auth and cloud workspace:** magic-link accounts, local mode preserved, optimistic
-  TanStack Query sync with offline read cache cleared on sign-out, explicit local-to-cloud
-  migration choices, export/import, and account deletion via Edge Function.
-- **Backend security:** RLS on every table, ownership triggers, idempotent `complete_task`,
-  transactional `replace_workspace`, and live verification (`npm run verify:rls` 10/10;
-  `npm run verify:cloud` 6/6 against production).
-- **Tests:** 114 Vitest unit/component tests (including stats and migration coverage) and
-  24 local Playwright journeys (focus timer with controlled clock, palette, tasks, notes,
-  projects, priority, backups). Vitest uses an isolated `envDir`.
+- **Themes:** System / Light / Dark in Settings, persisted locally, pre-paint init script
+  to prevent flash, live system-preference changes, token-only colours (no hardcoded
+  palette values outside `src/styles/tokens.css`).
+- **Accessibility:** axe WCAG 2.2 AA scans pass on seeded key routes in both themes plus
+  dialog, command palette (both themes), and sign-in; keyboard journeys cover dialogs,
+  menus, command palette, shortcuts, skip link and focus return; 320px reflow and 640px
+  200%-zoom checks; reduced-motion verification; 16px mobile form inputs. See
+  [docs/accessibility.md](../docs/accessibility.md).
+- **Performance:** React.lazy per-route chunks with Suspense fallback and manual vendor
+  chunking (`vendor-react`, `vendor-router`, `vendor-supabase`, `vendor-query`,
+  `vendor-zod`); largest chunk ~213 kB minified (~55 kB gzip), no Vite size warning.
+- **Cross-browser:** Chromium runs the full Playwright suite; Firefox runs a
+  cross-browser smoke journey (capture, reload persistence, palette deep link, dark
+  theme).
+- **Core product:** tasks, notes, projects, priority matrix, Today/Next 7 days planning,
+  focus timer with session logging, estimates/actuals, weekly stats, backups v3, local
+  and Supabase cloud sync, magic-link accounts, account deletion, RLS/RPC live checks.
+- **Tests:** 117 Vitest unit/component tests, 30 Playwright runs (Chromium full suite +
+  Firefox smoke), live Supabase checks (`verify:rls` 10/10, `verify:cloud` 6/6 against
+  production). Vitest uses an isolated `envDir`.
+
+See [ADR 0004](../docs/adr/0004-cloud-sync-and-authentication.md),
+[ADR 0005](../docs/adr/0005-focus-sessions-and-backup-v3.md),
+[ADR 0006](../docs/adr/0006-theme-accessibility-and-performance.md), and the
+[setup guide](../docs/supabase-setup.md) for architecture and setup details.
 
 See [ADR 0004](../docs/adr/0004-cloud-sync-and-authentication.md),
 [ADR 0005](../docs/adr/0005-focus-sessions-and-backup-v3.md), and the
