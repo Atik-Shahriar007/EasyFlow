@@ -38,6 +38,8 @@ The prototype demonstrates a daily dashboard, task creation and completion, note
 - Architecture decision records: [production stack](docs/adr/0001-production-stack.md), [task classification and planning model](docs/adr/0002-task-model-importance-urgency-planning.md), [local persistence and data provider](docs/adr/0003-local-persistence-and-data-provider.md), [cloud sync and authentication](docs/adr/0004-cloud-sync-and-authentication.md).
 - [Supabase and Vercel setup](docs/supabase-setup.md) - one-time owner steps to activate cloud sync.
 - [Accessibility notes](docs/accessibility.md) - contrast, keyboard, axe, reflow, reduced-motion, and theme verification.
+- [Known limitations](docs/known-limitations.md) - product, infrastructure, accessibility, and legal caveats for release.
+- [Release readiness checklist](docs/release-checklist.md) - final verification matrix and release recommendation.
 - [Prototype feature backlog](docs/feature-backlog.md) — next improvements selected for the concept.
 - [Architecture notes](docs/architecture.md) — prototype boundaries and production decisions.
 - [Prototype guide](prototype/README.md) — screen behavior, local data, and limitations.
@@ -48,4 +50,4 @@ The prototype demonstrates a daily dashboard, task creation and completion, note
 
 The prototype remains available for workflow review and is frozen while the production application is developed in `app/`.
 
-Production development follows the [production roadmap](docs/production-roadmap.md). Phases 0-6 are complete: local and cloud workspaces, verified Supabase sync/RLS/account lifecycle, live Vercel deployment, command palette/shortcuts, focus room and stats, and a verified light/dark theme with axe WCAG 2.2 AA scans, reflow/reduced-motion checks, lazy routes, vendor chunk splitting, and Firefox cross-browser smoke coverage. Phase 7 (release readiness) is next. See [docs/accessibility.md](docs/accessibility.md) and [docs/supabase-setup.md](docs/supabase-setup.md).
+Production development follows the [production roadmap](docs/production-roadmap.md). Phases 0-7 are complete and EasyFlow is ready for its first public release at https://easy-flow-xi.vercel.app/. Highlights: local + Supabase cloud workspaces, verified RLS/RPC/account deletion, production backup/restore drill, command palette/shortcuts, focus room and stats, light/dark accessible UI with axe WCAG 2.2 AA checks, and documented known limitations. See [docs/release-checklist.md](docs/release-checklist.md), [docs/known-limitations.md](docs/known-limitations.md), and [docs/accessibility.md](docs/accessibility.md).

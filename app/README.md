@@ -40,31 +40,37 @@ Copy `.env.example` to `.env.local` when local environment values are needed (Ph
 Never commit `.env` files or secrets. Only `VITE_`-prefixed values are exposed to the
 browser bundle; every other credential belongs in server-side or host secrets.
 
-## Current status - Phase 6 complete, Phase 7 next
+## Current status - Phase 7 complete, release ready
 
-The production app is a complete local and cloud workspace with a verified accessible
-light/dark experience and optimised frontend loading.
+EasyFlow is release-ready at https://easy-flow-xi.vercel.app/. Phase 7 adds release
+hardening without new product scope:
 
-- **Themes:** System / Light / Dark in Settings, persisted locally, pre-paint init script
-  to prevent flash, live system-preference changes, token-only colours (no hardcoded
-  palette values outside `src/styles/tokens.css`).
-- **Accessibility:** axe WCAG 2.2 AA scans pass on seeded key routes in both themes plus
-  dialog, command palette (both themes), and sign-in; keyboard journeys cover dialogs,
-  menus, command palette, shortcuts, skip link and focus return; 320px reflow and 640px
-  200%-zoom checks; reduced-motion verification; 16px mobile form inputs. See
-  [docs/accessibility.md](../docs/accessibility.md).
-- **Performance:** React.lazy per-route chunks with Suspense fallback and manual vendor
-  chunking (`vendor-react`, `vendor-router`, `vendor-supabase`, `vendor-query`,
-  `vendor-zod`); largest chunk ~213 kB minified (~55 kB gzip), no Vite size warning.
-- **Cross-browser:** Chromium runs the full Playwright suite; Firefox runs a
-  cross-browser smoke journey (capture, reload persistence, palette deep link, dark
-  theme).
-- **Core product:** tasks, notes, projects, priority matrix, Today/Next 7 days planning,
-  focus timer with session logging, estimates/actuals, weekly stats, backups v3, local
-  and Supabase cloud sync, magic-link accounts, account deletion, RLS/RPC live checks.
-- **Tests:** 117 Vitest unit/component tests, 30 Playwright runs (Chromium full suite +
-  Firefox smoke), live Supabase checks (`verify:rls` 10/10, `verify:cloud` 6/6 against
-  production). Vitest uses an isolated `envDir`.
+- **Privacy & support:** `/privacy` page explains local mode, account data (Supabase,
+  Vercel, magic-link email), cookies/tracking, data controls, and GitHub Issues support;
+  linked from Settings and Sign-in.
+- **Production headers:** `vercel.json` adds nosniff, referrer policy, frame denial, and
+  permissions policy alongside the SPA fallback rewrite.
+- **Backup/restore drill:** production verification exports a v3 backup (tasks, notes,
+  projects, focus session), erases the account workspace, imports the backup, and verifies
+  restoration in UI and Supabase.
+- **Monitoring decision:** no third-party analytics or Sentry in v1; operational
+  visibility via Vercel/Supabase dashboards/logs (ADR 0007).
+- **Honest limitations:** `docs/known-limitations.md` and `docs/release-checklist.md`
+  record what is verified and what remains manual/future.
+- **Product:** tasks, notes, projects, priority matrix, Today/Next 7 days planning, focus
+  timer/session logging, estimates/actuals, weekly stats, backups, local + Supabase cloud
+  sync, magic-link accounts, account deletion, command palette/shortcuts, accessible
+  light/dark themes.
+- **Tests:** 119 Vitest unit/component tests; 30 Playwright runs (Chromium full suite +
+  Firefox cross-browser smoke); live Supabase checks (`verify:rls` 10/10, `verify:cloud`
+  10/10 including backup drill against production).
+
+See [ADR 0004](../docs/adr/0004-cloud-sync-and-authentication.md),
+[ADR 0005](../docs/adr/0005-focus-sessions-and-backup-v3.md),
+[ADR 0006](../docs/adr/0006-theme-accessibility-and-performance.md),
+[ADR 0007](../docs/adr/0007-release-readiness-monitoring-privacy.md),
+[release checklist](../docs/release-checklist.md), and
+[known limitations](../docs/known-limitations.md).
 
 See [ADR 0004](../docs/adr/0004-cloud-sync-and-authentication.md),
 [ADR 0005](../docs/adr/0005-focus-sessions-and-backup-v3.md),
