@@ -6,6 +6,7 @@ import { emptyData } from '../data/localStore'
 import { createSnapshot, parseBackup } from '../domain/backup'
 import { toLocalISODate } from '../domain/date'
 import type { BackupLists } from '../domain/types'
+import { SHORTCUTS } from '../features/search/shortcuts'
 import { Button } from '../ui/Button'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { PageHeader } from '../ui/PageHeader'
@@ -172,6 +173,28 @@ export function SettingsPage() {
               {cloud ? 'Erase workspace data' : 'Erase local workspace'}
             </Button>
           </div>
+        </section>
+
+        <section className={styles.section} aria-labelledby="shortcuts-heading">
+          <h2 id="shortcuts-heading" className={styles.sectionTitle}>
+            Keyboard shortcuts
+          </h2>
+          <p className={styles.sectionText}>
+            Work faster without leaving the keyboard. Shortcuts are ignored while typing in
+            a field.
+          </p>
+          <dl className={styles.shortcuts}>
+            {SHORTCUTS.map((shortcut) => (
+              <div key={shortcut.id} className={styles.shortcutRow}>
+                <dt>
+                  {shortcut.keys.map((key) => (
+                    <kbd key={key}>{key}</kbd>
+                  ))}
+                </dt>
+                <dd>{shortcut.description}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <section className={styles.section} aria-labelledby="about-heading">

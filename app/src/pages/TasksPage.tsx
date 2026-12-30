@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useData } from '../data/data-context'
 import { toLocalISODate } from '../domain/date'
@@ -43,16 +43,62 @@ export function TasksPage() {
   )
   const [query, setQuery] = useState(() => parseTaskParams(searchParams).query)
   const searchParamsString = searchParams.toString()
+  const taskParam = searchParams.get('task')
+  const newParam = searchParams.get('new')
+  const handledDeepLinkRef = useRef<string | null>(null)
 
   useEffect(() => {
     const next = new URLSearchParams()
     if (filter !== 'all') next.set('filter', filter)
     if (query) next.set('q', query)
+    const currentParams = new URLSearchParams(searchParamsString)
+    const deepTask = currentParams.get('task')
+    const deepNew = currentParams.get('new')
+    if (deepTask) next.set('task', deepTask)
+    if (deepNew) next.set('new', deepNew)
     const nextString = next.toString()
     if (nextString !== searchParamsString) {
       setSearchParams(next, { replace: true })
     }
   }, [filter, query, searchParamsString, setSearchParams])
+
+  useEffect(() => {
+    const key = newParam === '1' ? 'new' : taskParam ? `task:${taskParam}` : null
+    if (!key) {
+      handledDeepLinkRef.current = null
+      return
+    }
+    if (handledDeepLinkRef.current === key) return
+    if (newParam === '1') {
+      handledDeepLinkRef.current = key
+      // Synchronising dialog visibility with a deep-link URL parameter.
+      // oxlint-disable-next-line react/set-state-in-effect
+      setTaskDialog({})
+      return
+    }
+    const target = data.tasks.find((task) => task.id === taskParam)
+    if (target) {
+      handledDeepLinkRef.current = key
+      // oxlint-disable-next-line react/set-state-in-effect
+      setTaskDialog({ task: target })
+    }
+  }, [taskParam, newParam, data.tasks])
+
+  function closeTaskDialog() {
+    handledDeepLinkRef.current = null
+    setTaskDialog(null)
+    if (taskParam || newParam) {
+      setSearchParams(
+        (current) => {
+          const next = new URLSearchParams(current)
+          next.delete('task')
+          next.delete('new')
+          return next
+        },
+        { replace: true },
+      )
+    }
+  }
 
   useEffect(() => {
     function handlePopState() {
@@ -155,7 +201,7 @@ export function TasksPage() {
       {taskDialog && (
         <TaskFormDialog
           task={taskDialog.task ?? null}
-          onClose={() => setTaskDialog(null)}
+          onClose={closeTaskDialog}
         />
       )}
     </>

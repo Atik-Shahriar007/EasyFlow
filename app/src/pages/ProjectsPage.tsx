@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { useData } from '../data/data-context'
 import { toLocalISODate } from '../domain/date'
 import { getProjectProgress, sortProjects } from '../domain/projects'
@@ -106,9 +106,37 @@ function ProjectCard({
 
 export function ProjectsPage() {
   const data = useData()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [projectDialog, setProjectDialog] = useState<ProjectDialogState | null>(null)
   const [taskDialog, setTaskDialog] = useState<{ projectId: string } | null>(null)
   const today = toLocalISODate()
+  const newParam = searchParams.get('new')
+  const handledNewRef = useRef(false)
+
+  useEffect(() => {
+    if (newParam !== '1') {
+      handledNewRef.current = false
+      return
+    }
+    if (handledNewRef.current) return
+    handledNewRef.current = true
+    setProjectDialog({})
+  }, [newParam])
+
+  function closeProjectDialog() {
+    handledNewRef.current = false
+    setProjectDialog(null)
+    if (newParam) {
+      setSearchParams(
+        (current) => {
+          const next = new URLSearchParams(current)
+          next.delete('new')
+          return next
+        },
+        { replace: true },
+      )
+    }
+  }
 
   const sorted = sortProjects(data.projects)
   const active = sorted.filter((project) => project.archivedAt === null)
@@ -182,7 +210,7 @@ export function ProjectsPage() {
       {projectDialog && (
         <ProjectFormDialog
           project={projectDialog.project ?? null}
-          onClose={() => setProjectDialog(null)}
+          onClose={closeProjectDialog}
         />
       )}
       {taskDialog && (

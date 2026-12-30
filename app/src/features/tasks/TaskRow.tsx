@@ -1,5 +1,5 @@
 import { useData } from '../../data/data-context'
-import { formatDueDate } from '../../domain/date'
+import { addLocalDays, formatDueDate } from '../../domain/date'
 import { isTaskOpen, isTaskOverdue } from '../../domain/tasks'
 import type { Task } from '../../domain/types'
 import { Badge } from '../../ui/Badge'
@@ -45,6 +45,28 @@ export function TaskRow({ task, today, onEdit }: TaskRowProps) {
         onSelect: () => {
           data.setTaskPlannedFor(task.id, today)
           notify('Planned for today.')
+        },
+      })
+    }
+    const tomorrow = addLocalDays(today, 1)
+    if (task.plannedFor === tomorrow) {
+      items.push({
+        id: 'unplan-tomorrow',
+        label: "Remove from tomorrow's plan",
+        icon: 'calendar',
+        onSelect: () => {
+          data.setTaskPlannedFor(task.id, null)
+          notify('Removed from tomorrow.')
+        },
+      })
+    } else {
+      items.push({
+        id: 'plan-tomorrow',
+        label: 'Plan for tomorrow',
+        icon: 'calendar',
+        onSelect: () => {
+          data.setTaskPlannedFor(task.id, tomorrow)
+          notify('Planned for tomorrow.')
         },
       })
     }

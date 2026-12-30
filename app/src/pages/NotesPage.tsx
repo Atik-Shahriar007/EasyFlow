@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { cx } from '../lib/cx'
 import { useData } from '../data/data-context'
@@ -56,17 +56,63 @@ export function NotesPage() {
   const [sort, setSort] = useState<NoteSort>(() => parseNoteParams(searchParams).sort)
   const [query, setQuery] = useState(() => parseNoteParams(searchParams).query)
   const searchParamsString = searchParams.toString()
+  const noteParam = searchParams.get('note')
+  const newParam = searchParams.get('new')
+  const handledDeepLinkRef = useRef<string | null>(null)
 
   useEffect(() => {
     const next = new URLSearchParams()
     if (category !== 'All notes') next.set('category', category)
     if (sort !== 'recent') next.set('sort', sort)
     if (query) next.set('q', query)
+    const currentParams = new URLSearchParams(searchParamsString)
+    const deepNote = currentParams.get('note')
+    const deepNew = currentParams.get('new')
+    if (deepNote) next.set('note', deepNote)
+    if (deepNew) next.set('new', deepNew)
     const nextString = next.toString()
     if (nextString !== searchParamsString) {
       setSearchParams(next, { replace: true })
     }
   }, [category, sort, query, searchParamsString, setSearchParams])
+
+  useEffect(() => {
+    const key = newParam === '1' ? 'new' : noteParam ? `note:${noteParam}` : null
+    if (!key) {
+      handledDeepLinkRef.current = null
+      return
+    }
+    if (handledDeepLinkRef.current === key) return
+    if (newParam === '1') {
+      handledDeepLinkRef.current = key
+      // Synchronising dialog visibility with a deep-link URL parameter.
+      // oxlint-disable-next-line react/set-state-in-effect
+      setNoteDialog({})
+      return
+    }
+    const target = data.notes.find((note) => note.id === noteParam)
+    if (target) {
+      handledDeepLinkRef.current = key
+      // oxlint-disable-next-line react/set-state-in-effect
+      setNoteDialog({ note: target })
+    }
+  }, [noteParam, newParam, data.notes])
+
+  function closeNoteDialog() {
+    handledDeepLinkRef.current = null
+    setNoteDialog(null)
+    if (noteParam || newParam) {
+      setSearchParams(
+        (current) => {
+          const next = new URLSearchParams(current)
+          next.delete('note')
+          next.delete('new')
+          return next
+        },
+        { replace: true },
+      )
+    }
+  }
 
   useEffect(() => {
     function handlePopState() {
@@ -237,7 +283,7 @@ export function NotesPage() {
       )}
 
       {noteDialog && (
-        <NoteFormDialog note={noteDialog.note ?? null} onClose={() => setNoteDialog(null)} />
+        <NoteFormDialog note={noteDialog.note ?? null} onClose={closeNoteDialog} />
       )}
     </>
   )
