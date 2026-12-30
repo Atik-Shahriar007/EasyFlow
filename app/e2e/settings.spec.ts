@@ -41,7 +41,7 @@ test('exports a versioned backup, erases the workspace, and restores it', async 
   const backupText = readFileSync(backupPath, 'utf8')
   const backup = JSON.parse(backupText)
   expect(backup.format).toBe('easyflow-backup')
-  expect(backup.version).toBe(2)
+  expect(backup.version).toBe(3)
   expect(backup.tasks).toHaveLength(1)
   expect(backup.notes).toHaveLength(1)
   expect(backup.projects).toHaveLength(1)
@@ -60,7 +60,7 @@ test('exports a versioned backup, erases the workspace, and restores it', async 
     buffer: Buffer.from(backupText),
   })
   const importDialog = page.getByRole('dialog', { name: 'Replace workspace with backup?' })
-  await expect(importDialog).toContainText('1 task, 1 note, and 1 project')
+  await expect(importDialog).toContainText('1 task, 1 note, 1 project, and 0 focus sessions')
   await importDialog.getByRole('button', { name: 'Replace workspace' }).click()
   await expect(importDialog).toBeHidden()
   await expect(page.getByRole('status').filter({ hasText: 'Backup imported.' })).toBeVisible()

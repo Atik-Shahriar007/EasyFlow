@@ -151,3 +151,20 @@ test('recurring tasks spawn one successor, can be skipped, and survive reload', 
   await page.reload()
   await expect(page.getByText('Weekly review')).toHaveCount(2)
 })
+
+test('stops a recurring task from the task menu', async ({ page }) => {
+  await goTo(page, '/tasks')
+  await createTask(page, {
+    title: 'Daily standup',
+    dueDate: localDate(0),
+    repeat: 'weekly',
+  })
+  const row = taskRow(page, 'Daily standup')
+  await row.getByRole('button', { name: 'Task actions: Daily standup' }).click()
+  await page.getByRole('menuitem', { name: 'Stop repeating' }).click()
+  await expect(row).not.toContainText('Weekly')
+  await row.getByRole('button', { name: 'Edit task: Daily standup' }).click()
+  await expect(page.getByRole('dialog', { name: 'Edit task' }).getByLabel('Repeat')).toHaveValue(
+    'none',
+  )
+})
