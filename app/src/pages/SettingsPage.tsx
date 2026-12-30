@@ -7,17 +7,25 @@ import { createSnapshot, parseBackup } from '../domain/backup'
 import { toLocalISODate } from '../domain/date'
 import type { BackupLists } from '../domain/types'
 import { SHORTCUTS } from '../features/search/shortcuts'
+import { useTheme, type ThemeMode } from '../theme/theme-context'
 import { Button } from '../ui/Button'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { PageHeader } from '../ui/PageHeader'
 import { useToast } from '../ui/toast-context'
 import styles from './SettingsPage.module.css'
 
+const THEME_OPTIONS: { id: ThemeMode; label: string }[] = [
+  { id: 'system', label: 'System' },
+  { id: 'light', label: 'Light' },
+  { id: 'dark', label: 'Dark' },
+]
+
 export function SettingsPage() {
   const data = useData()
   const auth = useAuth()
   const navigate = useNavigate()
   const { notify } = useToast()
+  const theme = useTheme()
   const today = toLocalISODate()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [pendingImport, setPendingImport] = useState<BackupLists | null>(null)
@@ -130,6 +138,28 @@ export function SettingsPage() {
               )}
             </>
           )}
+        </section>
+
+        <section className={styles.section} aria-labelledby="appearance-heading">
+          <h2 id="appearance-heading" className={styles.sectionTitle}>
+            Appearance
+          </h2>
+          <p className={styles.sectionText}>
+            Choose how EasyFlow looks. System follows your device setting automatically.
+          </p>
+          <div className={styles.actions} role="group" aria-label="Theme">
+            {THEME_OPTIONS.map((option) => (
+              <Button
+                key={option.id}
+                variant={theme.mode === option.id ? 'primary' : 'secondary'}
+                size="sm"
+                aria-pressed={theme.mode === option.id}
+                onClick={() => theme.setMode(option.id)}
+              >
+                {option.label}
+              </Button>
+            ))}
+          </div>
         </section>
 
         <section className={styles.section} aria-labelledby="storage-heading">

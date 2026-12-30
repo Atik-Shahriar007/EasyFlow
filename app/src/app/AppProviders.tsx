@@ -7,6 +7,7 @@ import { queryClient, queryPersister } from '../data/queryClient'
 import type { WorkspaceBackend } from '../data/remoteBackend'
 import { WorkspaceProvider } from '../data/WorkspaceProvider'
 import type { BackupLists } from '../domain/types'
+import { ThemeProvider } from '../theme/ThemeProvider'
 import { ToastProvider } from '../ui/Toast'
 
 export interface AppProvidersProps {
@@ -23,17 +24,19 @@ export function AppProviders({
   localDataForMigration,
 }: AppProvidersProps) {
   const content = (
-    <ToastProvider>
-      <AuthProvider>
-        <WorkspaceProvider
-          storage={storage}
-          backend={backend}
-          localDataForMigration={localDataForMigration}
-        >
-          {children}
-        </WorkspaceProvider>
-      </AuthProvider>
-    </ToastProvider>
+    <ThemeProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <WorkspaceProvider
+            storage={storage}
+            backend={backend}
+            localDataForMigration={localDataForMigration}
+          >
+            {children}
+          </WorkspaceProvider>
+        </AuthProvider>
+      </ToastProvider>
+    </ThemeProvider>
   )
 
   if (!queryPersister) {

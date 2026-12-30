@@ -57,3 +57,9 @@ textarea.control {
   font-size: var(--text-xs);
   color: var(--color-danger);
 }
+
+@media (max-width: 640px) {
+  .control {
+    font-size: var(--text-md);
+  }
+}
