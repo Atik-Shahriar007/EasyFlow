@@ -40,30 +40,26 @@ Copy `.env.example` to `.env.local` when local environment values are needed (Ph
 Never commit `.env` files or secrets. Only `VITE_`-prefixed values are exposed to the
 browser bundle; every other credential belongs in server-side or host secrets.
 
-## Current status - Phase 3 (cloud sync implemented, setup pending)
+## Current status - Phase 3 complete, Phase 4 in progress
 
-The local-mode application from Phase 2 is complete and unchanged for signed-out users.
-Phase 3 adds optional accounts and Supabase sync:
+Cloud sync is live and verified: Supabase schema/RLS/RPCs, delete-account Edge Function,
+magic-link authentication, and the Vercel production deployment at
+https://easy-flow-xi.vercel.app/ (including SPA fallback routing in `vercel.json`).
 
 - **Auth:** email magic-link sign-in via `/sign-in`, session tracking, sign-out, and
-  permanent account deletion through a Supabase Edge Function (`supabase/functions/delete-account`).
-- **Cloud workspace:** `CloudDataProvider` implements the same data actions as local mode
-  with TanStack Query, optimistic updates, rollback and error toasts, sync status/banner,
-  and invalidated refetch to reconcile server state.
-- **Offline reads:** the workspace query cache is persisted to localStorage for 24h and
-  cleared from memory and storage on sign-out or account switch.
-- **Migration safety:** signing in with existing local data offers an explicit choice to
-  upload it, keep it local, use account data, or replace account data; browser data is
-  never silently deleted.
-- **Backend:** schema with RLS on all tables, ownership triggers, idempotent
-  `complete_task`, transactional `replace_workspace`, and a live RLS verification script
-  (`npm run verify:rls`). See [ADR 0004](../docs/adr/0004-cloud-sync-and-authentication.md)
-  and the [setup guide](../docs/supabase-setup.md).
-- **Tests:** Vitest coverage for mappers, backend query shapes, auth state/cache clearing,
-  cloud optimistic actions, rollbacks, migration prompts, and load-error recovery; local
-  Playwright journeys remain green.
+  permanent account deletion through a Supabase Edge Function.
+- **Cloud workspace:** `CloudDataProvider` shares the local provider's data contract with
+  TanStack Query, optimistic updates, rollback and error toasts, and sync status/banner.
+- **Offline reads:** workspace query cache persisted to localStorage (24h) and cleared
+  from memory and storage on sign-out or account switch.
+- **Migration safety:** signing in with existing local data offers an explicit choice
+  (upload / keep local / use account data / replace account data); browser data is never
+  silently deleted.
+- **Live verification:** `npm run verify:rls` (10 checks including Edge Function cascade)
+  and `npm run verify:cloud` (6 browser checks; set `EASYFLOW_APP_URL` to target a
+  deployment). All pass against production.
+- **Tests:** 99+ Vitest tests and 17 local Playwright journeys plus live Supabase checks.
+  Vitest uses an isolated `envDir` so local `.env.local` values never affect tests.
 
-Cloud sync is inactive until `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are
-configured. Follow [docs/supabase-setup.md](../docs/supabase-setup.md) for the one-time
-Supabase + Vercel steps, then apply migrations, deploy the Edge Function, and run
-`npm run verify:rls`.
+See [ADR 0004](../docs/adr/0004-cloud-sync-and-authentication.md) and the
+[setup guide](../docs/supabase-setup.md) for the cloud architecture and one-time setup.

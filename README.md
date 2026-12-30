@@ -47,4 +47,4 @@ The prototype demonstrates a daily dashboard, task creation and completion, note
 
 The prototype remains available for workflow review and is frozen while the production application is developed in `app/`.
 
-Production development follows the [production roadmap](docs/production-roadmap.md). Phases 0-2 delivered a complete local-mode application. Phase 3 cloud sync is implemented and verified live against Supabase (schema/RLS/RPCs, delete-account Edge Function, browser sync). Remaining before Phase 3 closes: Vercel staging deployment and the interactive magic-link sign-in check, per [docs/supabase-setup.md](docs/supabase-setup.md).
+Production development follows the [production roadmap](docs/production-roadmap.md). Phases 0-3 are complete: local-mode workflows, optional Supabase magic-link accounts, cloud sync, offline read cache, verified RLS/RPC/account-deletion security, and a live Vercel deployment at https://easy-flow-xi.vercel.app/. Phase 4 (search palette, shortcuts, workflow polish) is in progress. See [docs/supabase-setup.md](docs/supabase-setup.md) for environment setup.

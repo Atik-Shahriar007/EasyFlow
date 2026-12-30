@@ -29,7 +29,8 @@ for (const file of ['.env.rls.local', '.env.local']) {
 const url = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL
 const anonKey = process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-const appUrl = process.env.EASYFLOW_APP_URL ?? 'http://127.0.0.1:5173'
+const appUrl = (process.env.EASYFLOW_APP_URL ?? 'http://127.0.0.1:5173').replace(/\/$/, '')
+const localServer = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(appUrl)
 
 if (!url || !anonKey || !serviceKey) {
   console.error('Missing Supabase URL, anon key, or SUPABASE_SERVICE_ROLE_KEY.')
@@ -107,12 +108,14 @@ try {
   if (createError) throw createError
   userId = created.user.id
 
-  const viteBin = resolve(appDir, 'node_modules', 'vite', 'bin', 'vite.js')
-  server = spawn(
-    process.execPath,
-    [viteBin, '--host', '127.0.0.1', '--port', '5173', '--strictPort'],
-    { cwd: appDir, stdio: 'ignore' },
-  )
+  if (localServer) {
+    const viteBin = resolve(appDir, 'node_modules', 'vite', 'bin', 'vite.js')
+    server = spawn(
+      process.execPath,
+      [viteBin, '--host', '127.0.0.1', '--port', '5173', '--strictPort'],
+      { cwd: appDir, stdio: 'ignore' },
+    )
+  }
   await waitForServer(appUrl)
 
   browser = await chromium.launch()
