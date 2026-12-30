@@ -85,6 +85,13 @@ async function seedWorkspace(page: Page): Promise<void> {
 }
 
 async function analyzePage(page: Page, label: string): Promise<string[]> {
+  // Wait for open/close animations to settle so opacity blending cannot cause
+  // transient contrast results while axe is sampling computed styles.
+  await page.evaluate(() =>
+    Promise.all(
+      document.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  )
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze()
