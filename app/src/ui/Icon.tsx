@@ -22,6 +22,7 @@ export type IconName =
   | 'trash'
   | 'flame'
   | 'archive'
+  | 'help'
 
 const paths: Record<IconName, ReactNode> = {
   today: (
@@ -116,6 +117,12 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <rect x="3" y="4" width="18" height="4" rx="1" />
       <path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4" />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.9.7-1.5 1.2-1.5 2.5M12 17.5v.5" />
     </>
   ),
 }

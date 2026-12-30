@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getProjectProgress, isProjectColor, sortProjects } from './projects'
+import { getProjectProgress, isProjectColor, searchProjects, sortProjects } from './projects'
 import type { Project, Task } from './types'
 
 const STAMP = '2026-12-20T09:00:00.000Z'
@@ -70,5 +70,17 @@ describe('project helpers', () => {
       makeProject({ id: 'b', name: 'Beta archived', archivedAt: STAMP }),
     ]
     expect(sortProjects(projects).map((project) => project.id)).toEqual(['a', 'z', 'b'])
+  })
+})
+
+describe('project search', () => {
+  it('matches project names and descriptions case-insensitively', () => {
+    const projects = [
+      makeProject({ id: 'a', name: 'Semester 4', description: 'Coursework' }),
+      makeProject({ id: 'b', name: 'Portfolio refresh', description: 'A home for my work' }),
+    ]
+    expect(searchProjects(projects, 'SEMESTER').map((project) => project.id)).toEqual(['a'])
+    expect(searchProjects(projects, 'home').map((project) => project.id)).toEqual(['b'])
+    expect(searchProjects(projects, '  ').map((project) => project.id)).toEqual(['a', 'b'])
   })
 })

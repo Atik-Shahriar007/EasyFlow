@@ -54,3 +54,12 @@ export function sortProjects(projects: Project[]): Project[] {
     return a.name.localeCompare(b.name)
   })
 }
+
+/** Case-insensitive search over project names and descriptions. */
+export function searchProjects(projects: Project[], query: string): Project[] {
+  const normalised = query.trim().toLowerCase()
+  if (!normalised) return projects
+  return projects.filter((project) =>
+    `${project.name} ${project.description}`.toLowerCase().includes(normalised),
+  )
+}
